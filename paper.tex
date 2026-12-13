@@ -65,7 +65,7 @@ Third, via \emph{Cross-Violation Coupling} on the $8$-point matroid port $\hat{F
 strictly improving both G\"urp\i nar's $12$-variable Copy-Lemma bound $23/20 = 1.15$ (ISIT 2022, Theorem~2; \emph{Kybernetika} 2024, Theorem~4.2 and Table~2; extended preprint \texttt{arXiv:2310.09232v2}, Theorem~4.6; $\Delta = +1/500$) and the standing world record $38/33 = 1.151515\ldots$ established via $4$-AK extensions by Bamiloshin and Farr\`as (\emph{Journal of Algebraic Combinatorics}, 2025, Table~3; $\Delta = +2/4125$).
 At our archived exact rational coupled primal optimum ($L = 124{,}500$), the two distinct coupled Ingleton violations equalize identically to $-68/125$.
 
-Every certificate uses only bare-minimum Copy-Lemma marginal identity and conditional independence (zero exchangeability axioms) and passes three independent audit layers: (i) a pure-stdlib zero-float Python verifier (\texttt{AST=(0,0,0,0)}) checking all $169$ exact integer certificates ($21$ for $V^*$, $6$ for $\hat{F}$, $142$ universal duals), the exhaustive $743 \to 39 \to 142$ classification (including $S_8$-distinctness and orbit minimality), and $28/28$ planted negative controls; (ii) a code-independent \texttt{pytest}/\texttt{SymPy} rational suite with explicit subgroup closure checks; and (iii) standalone pure-\texttt{Init} Lean~4.36.0 kernel proofs ($29/29$ audited theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorryAx}, zero \texttt{native\_decide}).
+Every certificate uses only bare-minimum Copy-Lemma marginal identity and conditional independence (zero exchangeability axioms) and is audited within a three-layer verification architecture (with exact layer scopes delineated in Section~\ref{sec:verification}): (i) a pure-stdlib zero-float Python verifier (\texttt{AST=(0,0,0,0)}) checking all $169$ exact integer certificates ($21$ for $V^*$, $6$ for $\hat{F}$, $142$ universal duals), the exhaustive $743 \to 39 \to 142$ classification (including $S_8$-distinctness and orbit minimality), and $28/28$ planted negative controls; (ii) a code-independent \texttt{pytest}/\texttt{SymPy} rational suite with explicit subgroup closure checks; and (iii) standalone pure-\texttt{Init} Lean~4.36.0 kernel proofs of the headline dual inequalities for $V^*$ and $\hat{F}$, symmetry-group validity, and the exhaustive combinatorial covering ($29/29$ audited theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorryAx}, zero \texttt{native\_decide}).
 All verification code, certificates, and Lean proofs are archived at \url{https://github.com/lluiseriksson/universal-matroid-secret-sharing} (MIT license).
 \end{abstract}
 
@@ -252,7 +252,7 @@ Then for every finite discrete secret-sharing scheme $\Sigma$ realizing $\Gamma$
 \begin{proof}
 Let $\mathbf{X} = (X_0,\dots,X_7)$ realize $\Gamma$ with $H(X_0) > 0$ and $\max_{i \ge 1} H(X_i)/H(X_0) = R$.
 For each $g \in G_8$, let $\mathbf{X}^{(g)}$ be an independent copy of $\mathbf{X}$ with participants relabeled by $g$, and form the direct-sum scheme $\tilde{\mathbf{X}} = (\tilde{X}_0,\dots,\tilde{X}_7)$ with $\tilde{X}_i = (X^{(g)}_{g^{-1}(i)})_{g \in G_8}$.
-By independence of the $|G_8|$ summands, $\tilde{\mathbf{X}}$ is a valid finite discrete secret-sharing scheme realizing $\Gamma$ whose normalized entropy vector $\tilde{h}_0(S) = H(\tilde{X}_S)/H(\tilde{X}_0)$ is strictly $G_8$-invariant ($\tilde{h}_0(g(S)) = \tilde{h}_0(S)$ for all $g \in G_8$) and achieves the identical ratio $\max_{i \ge 1} \tilde{h}_0(\{i\}) \le R$.
+By independence of the $|G_8|$ summands, $\tilde{\mathbf{X}}$ is a valid finite discrete secret-sharing scheme realizing $\Gamma$ whose normalized entropy vector $\tilde{h}_0(S) = H(\tilde{X}_S)/H(\tilde{X}_0)$ is strictly $G_8$-invariant ($\tilde{h}_0(g(S)) = \tilde{h}_0(S)$ for all $g \in G_8$) and achieves a non-increasing share ratio $\max_{i \ge 1} \tilde{h}_0(\{i\}) \le R$.
 
 Now, \emph{separately} for each block $\ell \in \{1,\dots,t\}$, apply Lemma~\ref{lem:copy} inductively along the copy steps of $B_\ell$ to the common base tuple $\tilde{\mathbf{X}}$, obtaining a finite discrete joint distribution $\mathbf{W}^{(\ell)}$ on $n_\ell$ variables whose $\{0,\dots,7\}$-marginal is identically $\tilde{\mathbf{X}}$ and whose normalized entropy vector $h^{(\ell)} \in \Gamma_{n_\ell}$ satisfies every Copy-Lemma equality of $B_\ell$.
 Because each $\pi \in G_{B_\ell}$ preserves the Copy-Lemma steps of $B_\ell$ and restricts on $\{0,\dots,7\}$ to an element of $G_8$, the $G_{B_\ell}$-averaged vector
@@ -399,7 +399,7 @@ Hence all eight ports $\port_{p_0}(M)$ ($p_0 \in Q'$) satisfy $\sigma(\port_{p_0
 \end{proof}
 
 Table~\ref{tab:universal142} and Figure~\ref{fig:universal142} summarize the exact certified bound spectrum across all $142$ canonical ports and all $39$ matroids.
-Across the entire $39$-matroid universe, the $12\text{v}{+}10\text{v}$ pruned catalytic coupling mechanism discovered on $V^*$ is not an isolated curiosity---it provides a uniform certificate family lifting all $61$ selected ports (including every port where our default two-copy $V_5$-embedding pass saturates at $9/8$) strictly above $9/8$ to $53/47$.
+Across the entire $39$-matroid universe, the $12\text{v}{+}10\text{v}$ pruned catalytic coupling mechanism discovered on $V^*$ is not an isolated curiosity---it provides a uniform certificate family lifting all $61$ selected ports in this cohort strictly above $9/8$ to $53/47$.
 
 \begin{table}[t]
 \centering
@@ -511,7 +511,7 @@ $A^*$ & $33/29$ & $\mathbf{52/45}$ & $52/45$ & --- & --- & $1.15556$ & 2-Copy / 
 \label{sec:verification}
 
 No floating-point LP solver output is trusted in any theorem of this paper: HiGHS interior-point and simplex solvers are used purely as untrusted certificate-discovery oracles, followed by exact rational reconstruction via \texttt{python-flint} (\texttt{fmpq\_mat.rref()}) and integer scaling.
-Every artifact in \url{https://github.com/lluiseriksson/universal-matroid-secret-sharing} is independently verified across three layers:
+All artifacts in \url{https://github.com/lluiseriksson/universal-matroid-secret-sharing} are audited across three complementary layers (with the exact scope of each layer specified below):
 
 \begin{enumerate}
   \item \textbf{Layer 1 --- Pure-Stdlib Zero-Float Verifier (\texttt{verify\_universal\_zero\_float.py}):}
@@ -550,7 +550,7 @@ The distributional Copy Lemma, direct-sum $G_8$-symmetrization, real-entropy tra
 Our results reveal two broadly applicable structural principles for non-Shannon information-theoretic linear programming:
 \begin{enumerate}
   \item \textbf{Catalytic Copy-Lemma Blocks and Conditioning-Set Pruning:} A Copy-Lemma block that yields \emph{zero} non-Shannon improvement in isolation ($\opt = 1$) can strictly break a standing barrier when coupled with a primary block, provided its conditioning set $Z$ is pruned to the exact Goldilocks subset rather than taken as the full complement.
-  \item \textbf{Cross-Violation Coupling and Violation Equalization:} When a matroid port admits multiple distinct Ingleton violations, coupling separate low-dimensional Copy-Lemma blocks targeting distinct violations on the shared $G_8$-invariant base cone outperforms deeper single-violation copy trees and drives competing Ingleton violations to exact numerical equalization at the coupled primal optimum.
+  \item \textbf{Cross-Violation Coupling and Violation Equalization:} When a matroid port admits multiple distinct Ingleton violations, coupling separate low-dimensional Copy-Lemma blocks targeting distinct violations on the shared $G_8$-invariant base cone can strictly improve upon single-violation copy trees---as demonstrated on $\hat{F}$ ($23/20 \to 144/125$, also surpassing the $38/33$ $4$-AK bound), where our archived coupled primal witness achieves exact numerical equalization of both targeted Ingleton violations at $-68/125$.
 \end{enumerate}
 
 Several natural open problems follow directly from this work:

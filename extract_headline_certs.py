@@ -398,7 +398,7 @@ if __name__ == "__main__":
     cert_fhat = {
         "name": "Fhat",
         "mq_strs": fh_strs,
-        "standing_record": [23, 20],
+        "standing_record": [38, 33], "standing_record_gurpinar": [23, 20],
         "new_record": [144, 125],
         "blocks_coupled": [
             {"steps": [[[1<<0,1<<4],[1,3,5,7]], [[1<<1,1<<4],[2,3,6,7]]], "extra_perms": None},
