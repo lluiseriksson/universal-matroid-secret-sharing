@@ -115,9 +115,10 @@ More precisely, up to isomorphism there are exactly $39$ minimal non-Ingleton $8
 \label{thm:vstar}
 For the dual V\'amos matroid port $V^* \cong V_0^* \cong V_1$ (explicitly defined in Section~\ref{sec:prelim}), every finite discrete secret-sharing scheme satisfies
 \begin{equation}
-  \sigma(V^*) \;\ge\; \frac{53}{47} \;=\; 1.1276595744\ldots \qquad \Big(\text{resolving G\"urp\i nar \texttt{arXiv:2310.09232v2}~\cite{gurpinar2024bounds}, Sec.~6; } \Delta = +\frac{1}{376} \text{ over } \frac{9}{8}\Big).
+  \sigma(V^*) \;\ge\; \frac{53}{47} \;=\; 1.1276595744\ldots \qquad \Big(\Delta = +\frac{1}{376} \text{ over } \frac{9}{8}\Big),
   \label{eq:vstar}
 \end{equation}
+resolving the sole explicit open failure among the nine classic $8$-point matroid ports reported by G\"urp\i nar (extended preprint \texttt{arXiv:2310.09232v2}~\cite{gurpinar2024bounds}, Section~6).
 Furthermore, let $\mathcal{P}_{B_{\mathrm{uncond}}}, \mathcal{P}_{B_{2c}}, \mathcal{P}_{B_Z} \subset \Gamma_8 / G_8$ denote the $G_8$-symmetrized $8$-variable projections of the $12$-variable single-copy block $B_{\mathrm{uncond}} = \mathrm{copy}(2,3,6,7 \mid 0,1,4,5)$, the $12$-variable two-copy block $B_{2c}$, and the $10$-variable conditional block $B_Z = \mathrm{copy}(6,7 \mid Z)$ for any nonempty conditioning subset $Z \subseteq \{0,1,2,3,4,5\}$, and write $B_{\mathrm{cond}} := B_{\{1,2,4\}}$. Then:
 \begin{enumerate}
   \item \textbf{Exact Coupled Optimum \& Pure Catalytic Synergy:}
@@ -132,7 +133,7 @@ Furthermore, let $\mathcal{P}_{B_{\mathrm{uncond}}}, \mathcal{P}_{B_{2c}}, \math
     \opt(\mathcal{P}_{B_{\mathrm{uncond}}} \cap \mathcal{P}_{B_{2c}}) \;=\; \opt(\mathcal{P}_{B_{2c}}) \;=\; \frac{9}{8}.
   \]
   \item \textbf{Goldilocks Conditioning-Set Pruning Theorem:}
-  Among all $14$ strict comparable subsets/supersets of $Z^* = \{1,2,4\}$ inside $\{0,1,2,3,4,5\}$, excluding the empty set $Z = \emptyset$ (which trivially adds no non-Shannon constraint and retains $\opt = 9/8$) leaves $13$ nonempty comparable conditioning sets: all $6$ nonempty proper subsets $Z \subsetneq \{1,2,4\}$ ($\{1,2\}, \{1,4\}, \{2,4\}, \{1\}, \{2\}, \{4\}$) and all $7$ proper supersets $\{1,2,4\} \subsetneq Z \subseteq \{0,1,2,3,4,5\}$ (including the full complement $\{0,1,2,3,4,5\}$). For every such $Z$,
+  Among all $14$ strict comparable subsets/supersets of $Z^* = \{1,2,4\}$ inside $\{0,\dots,5\}$, excluding $Z = \emptyset$ (which trivially adds no non-Shannon constraint and retains $\opt = 9/8$) leaves $13$ nonempty comparable conditioning sets: all $6$ nonempty proper subsets $Z \subsetneq \{1,2,4\}$ ($\{1,2\}, \{1,4\}, \{2,4\}, \{1\}, \{2\}, \{4\}$) and all $7$ proper supersets $\{1,2,4\} \subsetneq Z \subseteq \{0,\dots,5\}$ (including the full complement $\{0,\dots,5\}$). For every such $Z$,
   \[
     \opt(\mathcal{P}_{B_{\mathrm{uncond}}} \cap \mathcal{P}_{B_Z}) \;=\; \frac{9}{8}.
   \]
