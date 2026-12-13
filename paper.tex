@@ -53,17 +53,17 @@ First, we universally improve the general secret-sharing lower bound of Bamilosh
 on at least eight ports of \emph{every} non-Ingleton-compliant sparse paving matroid $M = (Q, r)$ of arbitrary ground-set size $|Q| \ge 8$ and rank $r \ge 4$.
 Our proof kernel-certifies the exhaustive combinatorial reduction $70 \to 16 \to 743 \to 39$ minimal non-Ingleton $8$-point sparse paving matroids and $312 \to 142$ canonical secret-sharing ports in Lean~4.36.0, and certifies exact zero-slack integer Farkas duals ($|S|=0$) for all $142/142$ canonical ports ($78$ via $12$-variable two-copy blocks, $3$ via $12$-variable single-copy blocks, and all $61$ previously $9/8$-stuck ports via a new $12\text{v}{+}10\text{v}$ \emph{pruned catalytic coupling}).
 
-Second, we resolve the sole explicit open failure among the nine classic $8$-point matroid ports reported by G\"urp\i nar (\emph{Kybernetika}, 2024, Section~6): the dual V\'amos port $V^* \cong V_0^* \cong V_1$, establishing the certified world record $\sigma(V^*) \ge 53/47$ (strictly improving $9/8$, $\Delta = +1/376$).
+Second, we resolve the sole explicit open failure among the nine classic $8$-point matroid ports reported by G\"urp\i nar (extended preprint \texttt{arXiv:2310.09232v2}, Section~6, accompanying~\cite{gurpinar2024bounds}): the dual V\'amos port $V^* \cong V_0^* \cong V_1$, establishing the certified world record $\sigma(V^*) \ge 53/47$ (strictly improving $9/8$, $\Delta = +1/376$).
 We prove two structural phenomena explaining both how the $9/8$ barrier is broken and why standard Copy-Lemma schemes fail on $V^*$:
 (i) \emph{Pure Catalytic Synergy}: coupling the $12$-variable unconditional block $B_{\mathrm{uncond}}$ ($\opt = 9/8$) with a $10$-variable pruned conditional block $B_{\mathrm{cond}} = \mathrm{copy}(6,7 \mid 1,2,4)$ whose solo optimum is the trivial Shannon bound $\opt(\mathcal{P}_{B_{\mathrm{cond}}}) = 1$ yields exact coupled optimum $\opt(\mathcal{P}_{B_{\mathrm{uncond}}} \cap \mathcal{P}_{B_{\mathrm{cond}}}) = 53/47$, whereas Resolution--Multiplicity Duality saturates identically at $9/8$;
-(ii) the \emph{Goldilocks Conditioning-Set Pruning Theorem}: over all $13$ proper subsets ($6$) and proper supersets ($7$) of $Z^* = \{1,2,4\}$ inside $\{0,\dots,5\}$, the coupled LP optimum collapses identically back to $9/8$, certified by $13$ exact integer primal polymatroids.
+(ii) the \emph{Goldilocks Conditioning-Set Pruning Theorem}: over all $13$ nontrivial comparable conditioning sets around $Z^* = \{1,2,4\}$ inside $\{0,\dots,5\}$ (all $6$ nonempty proper subsets and all $7$ proper supersets; the empty set $Z=\emptyset$ trivially imposes no non-Shannon cut and also sits at $9/8$), the coupled LP optimum collapses identically back to $9/8$, certified by $13$ exact integer primal polymatroids.
 
 Third, via \emph{Cross-Violation Coupling} on the $8$-point matroid port $\hat{F}$, we establish the new certified world record
 \[
   \sigma(\hat{F}) \ge \frac{144}{125} = 1.152000,
 \]
-strictly improving G\"urp\i nar's standing record $23/20 = 1.15$ (ISIT 2022, Theorem~2; \emph{Kybernetika} 2024, Theorem~4.2; extended preprint \texttt{arXiv:2310.09232}, Theorem~4.6) by $\Delta = +1/500$.
-At the exact rational coupled primal optimum, the two distinct coupled Ingleton violations equalize identically to $-68/125$.
+strictly improving G\"urp\i nar's standing record $23/20 = 1.15$ (ISIT 2022, Theorem~2; \emph{Kybernetika} 2024, Theorem~4.2 and Table~2; extended preprint \texttt{arXiv:2310.09232v2}, Theorem~4.6) by $\Delta = +1/500$.
+At our archived exact rational coupled primal optimum ($L = 124{,}500$), the two distinct coupled Ingleton violations equalize identically to $-68/125$.
 
 Every certificate uses only bare-minimum Copy-Lemma marginal identity and conditional independence (zero exchangeability axioms) and passes three independent audit layers: (i) a pure-stdlib zero-float Python verifier (\texttt{AST=(0,0,0,0)}) checking all $169$ exact integer certificates ($21$ for $V^*$, $6$ for $\hat{F}$, $142$ universal duals), the exhaustive $743 \to 39 \to 142$ classification, and $24/24$ planted negative controls; (ii) a code-independent \texttt{pytest}/\texttt{SymPy} rational suite; and (iii) standalone pure-\texttt{Init} Lean~4.36.0 kernel proofs ($26/26$ audited theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorryAx}, zero \texttt{native\_decide}).
 All verification code, certificates, and Lean proofs are archived at \url{https://github.com/lluiseriksson/universal-matroid-secret-sharing} (MIT license).
@@ -92,7 +92,7 @@ Over the past decade, two complementary research fronts have crystallized around
 
   \item \textbf{Benchmark lower bounds on the nine classic $8$-point matroid ports.}
   Farr\`as, Kaced, Mart\'{\i}n, and Padr\'o~\cite{farras2018improving,farras2020improving} introduced nine benchmark $8$-point non-representable matroid ports: the two non-isomorphic V\'amos ports $V_0$ and $V^* \cong V_0^* \cong V_1$, together with the seven ports $A, A^*, F, F^*, \hat{F}, Q, Q^*$ derived from $AG(3,2)'$, $F_8$, and $Q_8$.
-  G\"urp\i nar and Romashchenko~\cite{gurpinar2019use} and G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds} advanced eight of these nine ports via $12$-variable symmetry-reduced Copy-Lemma linear programs, explicitly reporting in Section~6 of~\cite{gurpinar2024bounds} that the method \emph{failed} on the ninth port $V^*$ (which remained at $9/8$).
+  G\"urp\i nar and Romashchenko~\cite{gurpinar2019use} and G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds} advanced eight of these nine ports via $12$-variable symmetry-reduced Copy-Lemma linear programs, explicitly reporting in Section~6 of the extended preprint \texttt{arXiv:2310.09232v2}~\cite{gurpinar2024bounds} that the method \emph{failed} on the ninth port $V^*$ (which remained at $9/8$).
   Recently, Eriksson~\cite{eriksson2026rmduality} introduced \emph{Resolution--Multiplicity Duality} in coupled $12$-variable Copy-Lemma projections, breaking G\"urp\i nar's records on $A$ ($57/50 \to 202/177$), $F$ ($17/15 \to 25/22$), and $Q$ ($17/15 \to 67/59$), while leaving $V^*$ (still pinned at $9/8$ even under RM-Duality) and $\hat{F}$ ($23/20$) open.
 \end{enumerate}
 
@@ -115,7 +115,7 @@ More precisely, up to isomorphism there are exactly $39$ minimal non-Ingleton $8
 \label{thm:vstar}
 For the dual V\'amos matroid port $V^* \cong V_0^* \cong V_1$ (explicitly defined in Section~\ref{sec:prelim}), every finite discrete secret-sharing scheme satisfies
 \begin{equation}
-  \sigma(V^*) \;\ge\; \frac{53}{47} \;=\; 1.1276595744\ldots \qquad \Big(\text{resolving G\"urp\i nar 2024~\cite{gurpinar2024bounds}, Sec.~6; } \Delta = +\frac{1}{376} \text{ over } \frac{9}{8}\Big).
+  \sigma(V^*) \;\ge\; \frac{53}{47} \;=\; 1.1276595744\ldots \qquad \Big(\text{resolving G\"urp\i nar \texttt{arXiv:2310.09232v2}~\cite{gurpinar2024bounds}, Sec.~6; } \Delta = +\frac{1}{376} \text{ over } \frac{9}{8}\Big).
   \label{eq:vstar}
 \end{equation}
 Furthermore, let $\mathcal{P}_{B_{\mathrm{uncond}}}, \mathcal{P}_{B_{2c}}, \mathcal{P}_{B_Z} \subset \Gamma_8 / G_8$ denote the $G_8$-symmetrized $8$-variable projections of the $12$-variable single-copy block $B_{\mathrm{uncond}} = \mathrm{copy}(2,3,6,7 \mid 0,1,4,5)$, the $12$-variable two-copy block $B_{2c}$, and the $10$-variable conditional block $B_Z = \mathrm{copy}(6,7 \mid Z)$ for any nonempty conditioning subset $Z \subseteq \{0,1,2,3,4,5\}$, and write $B_{\mathrm{cond}} := B_{\{1,2,4\}}$. Then:
@@ -132,7 +132,7 @@ Furthermore, let $\mathcal{P}_{B_{\mathrm{uncond}}}, \mathcal{P}_{B_{2c}}, \math
     \opt(\mathcal{P}_{B_{\mathrm{uncond}}} \cap \mathcal{P}_{B_{2c}}) \;=\; \opt(\mathcal{P}_{B_{2c}}) \;=\; \frac{9}{8}.
   \]
   \item \textbf{Goldilocks Conditioning-Set Pruning Theorem:}
-  For every proper subset $Z \subsetneq \{1,2,4\}$ (all $6$ subsets: $\{1,2\}, \{1,4\}, \{2,4\}, \{1\}, \{2\}, \{4\}$) and every proper superset $\{1,2,4\} \subsetneq Z \subseteq \{0,1,2,3,4,5\}$ (all $7$ supersets, including the full complement $Z = \{0,1,2,3,4,5\}$),
+  Among all $14$ strict comparable subsets/supersets of $Z^* = \{1,2,4\}$ inside $\{0,1,2,3,4,5\}$, excluding the empty set $Z = \emptyset$ (which trivially adds no non-Shannon constraint and retains $\opt = 9/8$) leaves $13$ nonempty comparable conditioning sets: all $6$ nonempty proper subsets $Z \subsetneq \{1,2,4\}$ ($\{1,2\}, \{1,4\}, \{2,4\}, \{1\}, \{2\}, \{4\}$) and all $7$ proper supersets $\{1,2,4\} \subsetneq Z \subseteq \{0,1,2,3,4,5\}$ (including the full complement $\{0,1,2,3,4,5\}$). For every such $Z$,
   \[
     \opt(\mathcal{P}_{B_{\mathrm{uncond}}} \cap \mathcal{P}_{B_Z}) \;=\; \frac{9}{8}.
   \]
@@ -151,10 +151,11 @@ Specifically, coupling G\"urp\i nar's $12$-variable sequential two-step Copy-Lem
 \[
   \opt(\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}) \;=\; \frac{144}{125} \;>\; \max\!\Big(\frac{23}{20},\; \frac{8}{7}\Big).
 \]
-Moreover, at the exact integer coupled primal optimum ($L = 124{,}500$), both distinct Ingleton expressions equalize identically:
+Moreover, our archived exact integer coupled primal optimal polymatroid ($L = 124{,}500$) realizes exact equalization of both distinct Ingleton expressions:
 \[
   \Ing(04,37;15,26) \;=\; \Ing(14,27;05,36) \;=\; -\frac{68}{125} \;=\; -0.544.
 \]
+(We note that this exact equalization is a certified property of our archived optimal witness rather than a uniqueness claim over the entire optimal face.)
 All six strong-duality certificates are verified in zero-float Python and \texttt{SymPy}, and~\eqref{eq:fhat} is kernel-verified in Lean~4.36.0.
 \end{theorem}
 
@@ -283,7 +284,7 @@ For any $p_0 \in Q'$, contracting $B$ (conditioning on shares of $B$) and deleti
 \section{Dual \texorpdfstring{V\'amos $V^*$}{Vamos V*}: Catalytic Synergy and Goldilocks Pruning}
 \label{sec:vstar}
 
-Why did G\"urp\i nar's $12$-variable symmetry-reduced Copy-Lemma framework~\cite{gurpinar2024bounds} succeed on $V_0, A, A^*, F, F^*, \hat{F}, Q, Q^*$ yet explicitly fail on $V^*$ (Section~6 of~\cite{gurpinar2024bounds}), and why does even Resolution--Multiplicity Duality~\cite{eriksson2026rmduality} remain trapped at $9/8$ on $V^*$?
+Why did G\"urp\i nar's $12$-variable symmetry-reduced Copy-Lemma framework~\cite{gurpinar2024bounds} succeed on $V_0, A, A^*, F, F^*, \hat{F}, Q, Q^*$ yet explicitly fail on $V^*$ (Section~6 of \texttt{arXiv:2310.09232v2}~\cite{gurpinar2024bounds}), and why does even Resolution--Multiplicity Duality~\cite{eriksson2026rmduality} remain trapped at $9/8$ on $V^*$?
 
 The obstruction is structural.
 In $V_0$, dealer $0$ lies in one of the two end-pairs $\{0,1\}, \{6,7\}$ of the V\'amos configuration, so the complement-conditioned copy $\mathrm{copy}(0,1,6,7 \mid 2,3,4,5)$ directly replicates dealer $0$, enabling both single-copy ($33/29$) and two-copy ($561/491$) bounds.
@@ -315,7 +316,7 @@ certified with exact zero duality gap by a sparse zero-slack Farkas dual ($\text
 \paragraph{The Goldilocks Conditioning-Set Pruning Theorem.}
 Why did standard Copy-Lemma heuristics (which condition on the full complement $Z = \{0,1,2,3,4,5\}$) miss this catalyst?
 Because conditioning on \emph{too many} variables kills the coupling just as surely as conditioning on \emph{too few}.
-Over all $13$ proper subsets $Z \subsetneq \{1,2,4\}$ and proper supersets $\{1,2,4\} \subsetneq Z \subseteq \{0,1,2,3,4,5\}$, Table~\ref{tab:vstar} and Figure~\ref{fig:goldilocks} record our complete exact integer primal certification proving that \emph{every single one} of the $6$ proper subsets and $7$ proper supersets collapses identically back to $9/8$.
+Over all $13$ nonempty proper subsets $Z \subsetneq \{1,2,4\}$ and proper supersets $\{1,2,4\} \subsetneq Z \subseteq \{0,1,2,3,4,5\}$ (with $Z = \emptyset$ trivially adding no constraint and preserving $9/8$), Table~\ref{tab:vstar} and Figure~\ref{fig:goldilocks} record our complete exact integer primal certification proving that \emph{every single one} of the $6$ nonempty proper subsets and $7$ proper supersets collapses identically back to $9/8$.
 Under-conditioning ($|Z| \le 2$) loses the marginal identities needed to constrain $\Ing(2,4;6,7 \mid 1)$; over-conditioning ($|Z| \ge 4$) enforces conditional independence $(6',7') \perp\!\!\!\perp \{0,\dots,7\} \mid Z$ over an enlarged conditioning set $Z$, which \emph{weakens} the Copy-Lemma cut on the remaining base variables $\{0,3,5\}$ and allows the $9/8$ extremal polymatroid of $B_{\mathrm{uncond}}$ to survive intact.
 Thus $Z^* = \{1,2,4\}$ is a sharp \emph{Goldilocks conditioning set}.
 
@@ -440,13 +441,13 @@ Yet coupling $\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}$ ($5{,}742$ 
 \]
 certified with exact zero duality gap by a sparse zero-slack integer Farkas dual ($\text{scale} = 30{,}000$, $|W| = 1{,}866$, $|U| = 440$, $|S| = 0$) and a matching exact integer primal polymatroid ($L = 124{,}500$, $R = 143{,}424 / 124{,}500 = 144/125$; see Table~\ref{tab:fhat}).
 
-\paragraph{Exact Ingleton-Violation Equalization.}
-Evaluating both Ingleton expressions on our exact integer coupled primal optimum ($L = 124{,}500$) reveals an exact balance law:
+\paragraph{Exact Ingleton-Violation Equalization (Certified Optimal Witness).}
+Evaluating both Ingleton expressions on our archived exact integer coupled primal optimum ($L = 124{,}500$) realizes an exact balance between the two distinct coupled violations:
 \[
   \Ing(04, 37; 15, 26) \;=\; -\frac{67{,}728}{124{,}500} \;=\; -\frac{68}{125}, \qquad
   \Ing(14, 27; 05, 36) \;=\; -\frac{67{,}728}{124{,}500} \;=\; -\frac{68}{125}.
 \]
-The coupled optimum occurs precisely where the two competing non-Shannon cuts drive both distinct Ingleton violations to exact equality.
+(This exact equalization is a certified property of our archived optimal polymatroid rather than a uniqueness claim over the full optimal face of the coupled LP.)
 Table~\ref{tab:classic9} and Figure~\ref{fig:fhat} place both new records ($V^*$: $53/47$, $\hat{F}$: $144/125$) in the complete 2026 landscape across all nine classic $8$-point matroid ports.
 
 \begin{table}[t]
@@ -474,7 +475,7 @@ Solo $B_{\mathrm{sec}}$ (12v) & $1{,}647$ & $8/7$ & $8/7$ & $(753, 224, 0)$ & $1
 \toprule
 Port & FKMP (2020)~\cite{farras2020improving} & G\"urp\i nar (2019--2024)~\cite{gurpinar2019use,gurpinar2022bounds,gurpinar2024bounds} & Eriksson (2026)~\cite{eriksson2026rmduality} & \textbf{This Work} & Decimal & Mechanism \\
 \midrule
-$V^*$ & $9/8$ & $9/8$ (Sec.~6 failure) & $9/8$ (RM sat.) & $\mathbf{53/47}$ & $1.12766$ & \textbf{Pruned Catalytic Coupling} \\
+$V^*$ & $9/8$ & $9/8$ (\texttt{arXiv} Sec.~6) & $9/8$ (RM sat.) & $\mathbf{53/47}$ & $1.12766$ & \textbf{Pruned Catalytic Coupling} \\
 $Q$ & $9/8$ & $17/15$ & $\mathbf{67/59}$ & --- & $1.13559$ & RM-Duality~\cite{eriksson2026rmduality} \\
 $F$ & $9/8$ & $17/15$ & $\mathbf{25/22}$ & --- & $1.13636$ & RM-Duality~\cite{eriksson2026rmduality} \\
 $A$ & $9/8$ & $57/50$ & $\mathbf{202/177}$ & --- & $1.14124$ & RM-Duality~\cite{eriksson2026rmduality} \\
