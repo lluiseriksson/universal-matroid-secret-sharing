@@ -51,7 +51,7 @@ First, we universally improve the general secret-sharing lower bound of Bamilosh
   \sigma(\Gamma) \ge \frac{53}{47} = 1.12765957\ldots
 \]
 on at least eight ports of \emph{every} non-Ingleton-compliant sparse paving matroid $M = (Q, r)$ of arbitrary ground-set size $|Q| \ge 8$ and rank $r \ge 4$.
-Our proof kernel-certifies the exhaustive combinatorial covering $70 \to 16 \to 743 \twoheadrightarrow 39$ minimal non-Ingleton $8$-point sparse paving matroids and consistent port reduction $312 \twoheadrightarrow 142$ into $142$ distinct canonical ports in Lean~4.36.0 (with exact $S_8$-non-isomorphism and $\Aut(M)$-orbit minimality independently verified in Layers~1--2), and certifies exact zero-slack integer Farkas duals ($|S|=0$) for all $142/142$ canonical ports ($78$ via $12$-variable two-copy blocks, $3$ via $12$-variable single-copy blocks, and the remaining $61$ ports---which do not exceed $9/8$ under those single/two-copy $V_5$-embedding blocks, including $V^*$---via a new $12\text{v}{+}10\text{v}$ \emph{pruned catalytic coupling}).
+Our proof kernel-certifies the exhaustive combinatorial covering $70 \to 16 \to 743 \twoheadrightarrow 39$ minimal non-Ingleton $8$-point sparse paving matroids and consistent port reduction $312 \twoheadrightarrow 142$ into $142$ distinct canonical ports in Lean~4.36.0 (with exact $S_8$-non-isomorphism and $\Aut(M)$-orbit minimality independently verified in Layers~1--2), and certifies exact zero-slack integer Farkas duals ($|S|=0$) for all $142/142$ canonical ports ($78$ via $12$-variable two-copy blocks, $3$ via $12$-variable single-copy blocks, and $61$---including $V^*$---via a new $12\text{v}{+}10\text{v}$ \emph{pruned catalytic coupling} at $53/47$).
 
 Second, we resolve the sole explicit open failure among the nine classic $8$-point matroid ports reported by G\"urp\i nar (extended preprint \texttt{arXiv:2310.09232v2}, Section~6, accompanying~\cite{gurpinar2024bounds}): the dual V\'amos port $V^* \cong V_0^* \cong V_1$, establishing the certified world record $\sigma(V^*) \ge 53/47$ (strictly improving $9/8$, $\Delta = +1/376$).
 We prove two structural phenomena explaining both how the $9/8$ barrier is broken and why standard Copy-Lemma schemes fail on $V^*$:
@@ -87,7 +87,7 @@ Over the past decade, two complementary research fronts have crystallized around
 \begin{enumerate}
   \item \textbf{Universal lower bounds across all non-Ingleton sparse paving matroids.}
   Mayhew and Royle~\cite{mayhew2008matroids} proved that up to isomorphism there are exactly $44$ non-linear $8$-point matroids, all rank-$4$ sparse paving, of which exactly $39$ violate the Ingleton inequality~\cite{ingleton1971representation}.
-  Combining a structural characterization due to Nelson and van der Pol~\cite{nelson2018doubly} (showing doubly exponentially many non-Ingleton sparse paving matroids exist across all ground-set sizes) with minor monotonicity, Bamiloshin, Ben-Efraim, Farr\`as, and Padr\'o~\cite{bamiloshin2020common} proved (\emph{DCC} 2021, Theorem~5.1) that \emph{every} non-Ingleton-compliant sparse paving matroid has at least eight ports satisfying $\lambda(\Gamma) \ge 4/3$ (linear schemes) and $\sigma(\Gamma) \ge 9/8 = 1.125$ (general schemes).
+  Combining the forbidden-configuration characterization of Ingleton compliance for sparse paving matroids due to Nelson and van der Pol~\cite{nelson2018doubly} (Corollary~3.2; established in their proof that doubly exponentially many sparse paving matroids are Ingleton-compliant) with minor monotonicity, Bamiloshin, Ben-Efraim, Farr\`as, and Padr\'o~\cite{bamiloshin2020common} proved (\emph{DCC} 2021, Proposition~3.12, Corollary~3.13, and Theorem~5.1) that \emph{every} non-Ingleton-compliant sparse paving matroid has at least eight ports satisfying $\lambda(\Gamma) \ge 4/3$ (linear schemes) and $\sigma(\Gamma) \ge 9/8 = 1.125$ (general schemes).
   While stronger individual bounds were obtained for a subset of the $39$ matroids (BBFP Table~2~\cite{bamiloshin2020common}), the universal floor $\sigma(\Gamma) \ge 9/8$ remained unimproved because a large fraction of the $142$ canonical ports of the $39$ matroids---archetypally the dual V\'amos port $V^*$---appeared rigidly pinned at $9/8$.
 
   \item \textbf{Benchmark lower bounds on the nine classic $8$-point matroid ports.}
@@ -281,7 +281,14 @@ For every element $p_0 \in Q'$, the port $\Gamma' = \port_{p_0}(M')$ is a minor 
 \begin{proof}
 By Nelson and van der Pol~\cite{nelson2018doubly} (Corollary~3.2) as formulated in Bamiloshin et al.~\cite{bamiloshin2020common} (Proposition~3.12 and Corollary~3.13), a rank-$r$ sparse paving matroid $M = (Q,r)$ fails the Ingleton inequality if and only if there exist five pairwise disjoint subsets $B, A_1, A_2, A_3, A_4 \subseteq Q$ with $|B| = r - 4$ and $|A_i| = 2$ such that $B \cup A_1 \cup A_4$ is a basis while the other five $r$-subsets $B \cup A_i \cup A_j$ ($1 \le i < j \le 4$, $(i,j) \ne (1,4)$) are circuit-hyperplanes.
 Contracting $B$ and deleting $Q \setminus (B \cup A_1 \cup A_2 \cup A_3 \cup A_4)$ produces a rank-$4$ sparse paving minor $M' = (Q', r')$ on $Q' = A_1 \cup A_2 \cup A_3 \cup A_4$ ($|Q'| = 8$) whose circuit-hyperplanes contain the five V\'amos sets $V_5$ and avoid $A_1 \cup A_4$, hence $M'$ is non-Ingleton-compliant.
-For any $p_0 \in Q'$, contracting $B$ and deleting $Q \setminus (B \cup Q')$ yields a valid induced distribution for $\port_{p_0}(M')$ whose share entropies are the averaged conditional entropies $H(X_i \mid X_B) \le H(X_i)$ ($i \in Q' \setminus \{p_0\}$), while $H(X_{p_0} \mid X_B) = H(X_{p_0})$ because $B \cup \{p_0\}$ is independent in $M$ (so $B$ is unauthorized in $\port_{p_0}(M)$); taking the conditional scheme conditioned on a realization $X_B = b$ with $\max_i H(X_i \mid X_B = b)$ at most the average (or passing directly to the conditional polymatroid $h'(S) = H(X_S \mid X_B)$ as in~\cite{marti2010secret,bamiloshin2020common}) proves $\sigma(\port_{p_0}(M)) \ge \sigma(\port_{p_0}(M'))$.
+For any $p_0 \in Q'$ and any finite discrete secret-sharing scheme $\Sigma$ for $\port_{p_0}(M)$ with information ratio $R = \max_{i \ne p_0} H(X_i)/H(X_{p_0})$, contracting $B$ and deleting $Q \setminus (B \cup Q')$ defines, for each outcome $b$ in the support of $X_B$, a conditional secret-sharing scheme $\Sigma_b$ for $\port_{p_0}(M')$ with conditional entropies $H(X_i \mid X_B = b)$ and $H(X_{p_0} \mid X_B = b) = H(X_{p_0})$ (since $B \cup \{p_0\}$ is independent in $M$, so $B$ is unauthorized in $\port_{p_0}(M)$ and $X_{p_0} \perp\!\!\!\perp X_B$).
+Given any $\varepsilon > 0$, approximate the distribution $p(b) = \Pr[X_B = b]$ by positive rationals $q_b = m_b / N$ with $\sum_b m_b = N$ and form the independent direct-sum scheme $\tilde{\Sigma}$ consisting of $m_b$ independent copies of $\Sigma_b$ for each $b$.
+By independence of the $N$ summands, $\tilde{\Sigma}$ is a valid finite discrete scheme for $\port_{p_0}(M')$ whose normalized share entropies equal
+\[
+  \frac{\sum_b q_b H(X_i \mid X_B = b)}{H(X_{p_0})} \;\xrightarrow{\,q_b \to p(b)\,}\; \frac{H(X_i \mid X_B)}{H(X_{p_0})} \;\le\; \frac{H(X_i)}{H(X_{p_0})} \;\le\; R
+\]
+simultaneously for all $i \in Q' \setminus \{p_0\}$.
+Taking $\varepsilon \to 0$ yields $\sigma(\port_{p_0}(M')) \le R$, and taking the infimum over $\Sigma$ proves $\sigma(\port_{p_0}(M)) \ge \sigma(\port_{p_0}(M'))$~\cite{marti2010secret,bamiloshin2020common}.
 \end{proof}
 
 \section{Dual \texorpdfstring{V\'amos $V^*$}{Vamos V*}: Catalytic Synergy and Goldilocks Pruning}
@@ -385,14 +392,14 @@ For every canonical port $\Gamma_j$ ($0 \le j \le 141$), we construct an explici
 \begin{enumerate}
   \item \textbf{12v Two-Copy Lumped-Pair Block ($78$ ports):} certifies $56$ ports at $561/491$, $21$ ports at $8/7$, and $1$ port ($A^*$) at $52/45$.
   \item \textbf{12v Single-Copy Unlumped Block ($3$ ports):} certifies $1$ port at $59/52$, $1$ port at $33/29$, and $1$ port ($A$) at $57/50$.
-  \item \textbf{12v+10v Pruned Catalytic Coupling ($61$ ports):} lifts \emph{every single one} of the $61$ remaining ports that do not exceed $9/8$ under our simple $V_5$-embedding two-copy/single-copy pass (including Dual V\'amos $V^*$ and all ports previously trapped at BBFP's $9/8$ floor, as well as $F$ and $Q$ whose higher known bounds~\cite{gurpinar2024bounds,eriksson2026rmduality} use distinct copy trees) strictly past $9/8$ to $53/47$.
+  \item \textbf{12v+10v Pruned Catalytic Coupling ($61$ ports):} selected by our pipeline on $61$ ports (including Dual V\'amos $V^*$, where solo two-copy and single-copy blocks saturate at $9/8$, as well as ports such as $F$ and $Q$ whose higher known bounds~\cite{gurpinar2024bounds,eriksson2026rmduality} arise from distinct single-copy or RM-coupled relaxations), uniformly certifying $\sigma(\Gamma_j) \ge 53/47$ across all $61$ ports without claiming single-copy saturation on the cohort.
 \end{enumerate}
 By Lemma~\ref{lem:coupling} and exact Farkas duality (independently audited for all $142/142$ certificates in Layers~1 and~2), every canonical port satisfies $\sigma(\Gamma_j) \ge 53/47$.
 Hence all eight ports $\port_{p_0}(M)$ ($p_0 \in Q'$) satisfy $\sigma(\port_{p_0}(M)) \ge 53/47$.
 \end{proof}
 
 Table~\ref{tab:universal142} and Figure~\ref{fig:universal142} summarize the exact certified bound spectrum across all $142$ canonical ports and all $39$ matroids.
-Across the entire $39$-matroid universe, the $12\text{v}{+}10\text{v}$ pruned catalytic coupling mechanism discovered on $V^*$ is not an isolated curiosity---it serves as a uniform universal mechanism that breaks the $9/8$ floor across all $61$ canonical ports not already lifted by direct $V_5$-embedding two-copy or single-copy blocks.
+Across the entire $39$-matroid universe, the $12\text{v}{+}10\text{v}$ pruned catalytic coupling mechanism discovered on $V^*$ is not an isolated curiosity---it provides a uniform certificate family lifting all $61$ selected ports (including every port where our default two-copy $V_5$-embedding pass saturates at $9/8$) strictly above $9/8$ to $53/47$.
 
 \begin{table}[t]
 \centering
@@ -440,7 +447,7 @@ We therefore couple $B_G$ on the shared $111$-orbit base cone $\Gamma_8 / G_8$ w
   B_{\mathrm{sec}} \;:=\; \mathrm{copy}(0, 5, 3, 6 \mid 1, 4, 2, 7) \qquad (|G_{B_2}| = 4,\; 1{,}535 \text{ orbits}).
 \]
 Alone, $B_{\mathrm{sec}}$ achieves only $\opt(\mathcal{P}_{B_{\mathrm{sec}}}) = 8/7 \approx 1.14286 < 23/20$.
-Yet coupling $\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}$ ($5{,}742$ variables, $87{,}896$ inequalities, $624$ equalities) forces both Ingleton violations to tighten simultaneously and lifts the exact LP optimum strictly past both $23/20$ and the $2025$ standing record $38/33$ to
+Yet coupling $\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}$ ($5{,}742$ variables, $87{,}896$ inequalities, $624$ equalities) constrains both distinct Ingleton violations jointly on the shared base cone and lifts the exact LP optimum strictly past both $23/20$ and the $2025$ standing record $38/33$ to
 \[
   \opt(\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}) \;=\; \frac{144}{125} \;=\; 1.152000 \qquad \Big(\Delta = +\frac{2}{4125} \text{ over } \frac{38}{33},\; +\frac{1}{500} \text{ over } \frac{23}{20}\Big),
 \]
@@ -509,15 +516,15 @@ Every artifact in \url{https://github.com/lluiseriksson/universal-matroid-secret
 \begin{enumerate}
   \item \textbf{Layer 1 --- Pure-Stdlib Zero-Float Verifier (\texttt{verify\_universal\_zero\_float.py}):}
   Executes a self-AST audit confirming \texttt{AST=(0,0,0,0)} (zero float literals, zero \texttt{float()} calls, zero \texttt{/} true-division operators, zero third-party imports).
-  Reconstructs every symmetry group and semantic constraint row from scratch in arbitrary-precision Python \texttt{int} arithmetic and verifies:
+  Reconstructs every symmetry group and semantic constraint row from scratch in arbitrary-precision Python \texttt{int} arithmetic against independently hardcoded access structures and block specifications, verifying:
   (i) the exhaustive $70 \to 16 \to 743 \to 39 \to 312 \to 142$ classification, including exact pairwise $S_8$-non-isomorphism of all $39$ classes, exact $\Aut(M_i)$-orbit minimality ($142$ orbits), and strict $\texttt{pid} \mapsto (\text{mid}, \text{rep})$ uniqueness;
-  (ii) all $21$ exact integer certificates for $V^*$ against hardcoded expected rational targets ($53/47$, $9/8$, $1$) and the exact set of $13$ nonempty comparable Goldilocks subsets/supersets;
-  (iii) all $6$ exact integer certificates for $\hat{F}$ against hardcoded targets ($144/125 > 38/33 > 23/20$, $8/7$) and exact Ingleton equalization $-68/125 = -68/125$;
+  (ii) all $21$ exact integer certificates for $V^*$ against hardcoded expected rational targets ($53/47$, $9/8$, $1$), hardcoded block specs ($B_{\mathrm{uncond}}, B_{\mathrm{cond}}, B_{2c}$), and the exact set of $13$ nonempty comparable Goldilocks subsets/supersets;
+  (iii) all $6$ exact integer certificates for $\hat{F}$ against hardcoded block specs ($B_G, B_{\mathrm{sec}}$), hardcoded targets ($144/125 > 38/33 > 23/20$, $8/7$), and exact Ingleton equalization $-68/125 = -68/125$;
   (iv) all $142/142$ universal integer Farkas duals (binding each advertised bound to its dual target, $\min = 53/47$, $\max |S| = 0$); and
-  (v) $28/28$ planted adversarial mutations rejected as expected.
+  (v) $28/28$ planted adversarial mutations exercised directly through the production validation functions and rejected as expected.
 
   \item \textbf{Layer 2 --- Code-Independent \texttt{pytest} + \texttt{SymPy} Suite (\texttt{test\_universal\_matroid\_ss.py}):}
-  Passes \texttt{pytest -W error -v} ($4/4$ tests, zero warnings) without importing Layer~1 orbit helpers, independently reconstructing all base and block symmetry groups (with explicit pairwise subgroup-closure assertions), checking $S_8$-distinctness and orbit minimality, and verifying all $169$ certificates against hardcoded targets in exact \texttt{sympy.Rational} arithmetic.
+  Passes \texttt{pytest -W error -v} ($4/4$ tests, zero warnings) without importing Layer~1 orbit helpers, independently enumerating all $70 \to 16 \to 743$ labeled $V_5$-extensions, reconstructing all $142$ canonical port access structures and base/block symmetry groups (with explicit pairwise subgroup-closure assertions), binding all hardcoded headline access structures, block specs, and targets, and verifying all $169$ certificates in exact \texttt{sympy.Rational} arithmetic.
 
   \item \textbf{Layer 3 --- Standalone Pure-\texttt{Init} Lean~4.36.0 Kernel Proofs} (\texttt{lean/}, compiled with \texttt{-DwarningAsError=true}):
   Zero Mathlib, zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}.

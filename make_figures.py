@@ -159,7 +159,7 @@ def make_fig2_universal_142():
     ax1.set_xticks(x)
     ax1.set_xticklabels(flabels, fontsize=7.4)
     ax1.set_ylabel("Number of Canonical Ports (Total = 142)")
-    ax1.set_ylim(0, max(a + b + c for a, b, c in zip(c_2c, c_pr, c_1c)) * 1.24)
+    ax1.set_ylim(0, max(a + b + c for a, b, c in zip(c_2c, c_pr, c_1c)) * 1.38)
     ax1.set_title("(a) Exact Certified Bounds Across All 142 Ports")
     ax1.grid(axis="y", linestyle=":", alpha=0.35)
     ax1.legend(loc="upper left", frameon=True, framealpha=0.92)
@@ -205,10 +205,10 @@ def make_fig2_universal_142():
     ax2.set_xlabel(r"Canonical Minimal Non-Ingleton 8-Point Matroid Index $M_0, \dots, M_{38}$ (sorted by $|\mathcal{H}|$)")
     ax2.set_ylabel(r"Exact Certified Bound $\sigma(\Gamma) \geq \cdot$")
     ax2.set_xlim(-1.2, 39.5)
-    ax2.set_ylim(1.1235, max(maxs) + 0.0045)
+    ax2.set_ylim(1.1235, max(maxs) + 0.0065)
     ax2.set_title("(b) All 39 Minimal Non-Ingleton Matroids Strictly Beat $9/8$")
     ax2.grid(axis="y", linestyle=":", alpha=0.35)
-    ax2.legend(loc="lower right", fontsize=7.6, frameon=True, framealpha=0.94, ncol=1)
+    ax2.legend(loc="upper left", fontsize=7.1, frameon=True, framealpha=0.94, ncol=2)
 
     plt.tight_layout(w_pad=2.0)
     out = os.path.join(FIG_DIR, "fig2_universal_142_ports.pdf")
@@ -262,7 +262,7 @@ def make_fig3_fhat_and_landscape():
     xp = np.arange(len(ports))
     w = 0.27
     ax2.bar(xp - w, [v - 1.09 for v in fkmp], bottom=1.09, width=w, color="#cccccc", edgecolor=C_DARK, linewidth=0.6, label="FKMP (2020) / BBFP (2021)")
-    ax2.bar(xp,     [v - 1.09 for v in gurp], bottom=1.09, width=w, color=C_ORANGE, edgecolor=C_DARK, linewidth=0.6, label=r"Gürpınar (2019--2024)")
+    ax2.bar(xp,     [v - 1.09 for v in gurp], bottom=1.09, width=w, color=C_ORANGE, edgecolor=C_DARK, linewidth=0.6, label="Gürpınar (2019–2024) / BF (2025)")
     b_cols = [C_GREEN if t == "this" else (C_BLUE if t == "c73" else "#e8e8e8") for t in src_tag]
     for i in range(len(ports)):
         if src_tag[i] in ("this", "c73"):

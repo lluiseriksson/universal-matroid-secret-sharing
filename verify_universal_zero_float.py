@@ -25,6 +25,22 @@ from fractions import Fraction
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CERT_DIR = os.path.join(BASE_DIR, "certificates")
 
+# Independently hardcoded canonical access structures and block specifications
+EXPECTED_VSTAR_MQ = ['123', '145', '167', '1246', '1247', '1256', '1257', '1346', '1347', '1356', '1357', '2346', '2347', '2356', '2357', '2367', '2456', '2457', '2467', '2567', '3456', '3457', '3467', '3567']
+EXPECTED_VSTAR_B_UNCOND = {'steps': [[[4, 8, 64, 128], [0, 1, 4, 5]]], 'extra_perms': None}
+EXPECTED_VSTAR_B_COND = {'steps': [[[64, 128], [1, 2, 4]]], 'extra_perms': None}
+EXPECTED_VSTAR_B_2C = {'steps': [[[12, 192], [0, 1, 4, 5]], [[12, 192], [0, 1, 4, 5]]], 'extra_perms': [[0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 8, 9]]}
+EXPECTED_GOLDILOCKS_Z = {
+    (1, 2), (1, 4), (2, 4), (1,), (2,), (4,),
+    (0, 1, 2, 4), (1, 2, 3, 4), (1, 2, 4, 5),
+    (0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (1, 2, 3, 4, 5),
+    (0, 1, 2, 3, 4, 5),
+}
+EXPECTED_FHAT_MQ = ['123', '145', '167', '246', '257', '347', '1256', '1356', '2356', '3456', '3567']
+EXPECTED_FHAT_BG = {'steps': [[[1, 16], [1, 3, 5, 7]], [[2, 16], [2, 3, 6, 7]]], 'extra_perms': None}
+EXPECTED_FHAT_BSEC = {'steps': [[[1, 32, 8, 64], [1, 4, 2, 7]]], 'extra_perms': None}
+
+
 
 def self_ast_audit():
     with open(__file__, "r", encoding="utf-8") as fh:
@@ -321,9 +337,10 @@ def verify_primal_cert(mq_strs, block_specs, primal, assembled=None):
     return True
 
 
-def verify_classification():
-    with open(os.path.join(CERT_DIR, "classification_39_142.json"), "r", encoding="utf-8") as fh:
-        cls = json.load(fh)
+def verify_classification(cls=None):
+    if cls is None:
+        with open(os.path.join(CERT_DIR, "classification_39_142.json"), "r", encoding="utf-8") as fh:
+            cls = json.load(fh)
     V5 = [frozenset(s) for s in [(0, 1, 2, 3), (0, 1, 4, 5), (2, 3, 4, 5), (2, 3, 6, 7), (4, 5, 6, 7)]]
     FORB = frozenset((0, 1, 6, 7))
     all4 = [frozenset(s) for s in itertools.combinations(range(8), 4)]
@@ -439,7 +456,44 @@ def verify_classification():
     return port_mq_map
 
 
-def run_negative_controls(vstar, fhat, uni_first):
+
+def validate_vstar_specs_and_goldilocks(vstar):
+    assert vstar["mq_strs"] == EXPECTED_VSTAR_MQ, "V* mq_strs mismatch!"
+    assert vstar["blocks_coupled"] == [EXPECTED_VSTAR_B_UNCOND, EXPECTED_VSTAR_B_COND], "V* blocks_coupled mismatch!"
+    assert vstar["block_2c"] == EXPECTED_VSTAR_B_2C, "V* block_2c mismatch!"
+    assert len(vstar["goldilocks_barriers"]) == 13, "V* goldilocks_barriers count != 13!"
+    seen_z = set()
+    for gb in vstar["goldilocks_barriers"]:
+        zt = tuple(sorted(gb["Z"]))
+        assert zt in EXPECTED_GOLDILOCKS_Z and zt not in seen_z, f"Unexpected Goldilocks Z={zt}"
+        seen_z.add(zt)
+    assert seen_z == EXPECTED_GOLDILOCKS_Z, "Missing Goldilocks Z set!"
+    return True
+
+
+def validate_fhat_specs(fhat):
+    assert fhat["mq_strs"] == EXPECTED_FHAT_MQ, "Fhat mq_strs mismatch!"
+    assert fhat["blocks_coupled"] == [EXPECTED_FHAT_BG, EXPECTED_FHAT_BSEC], "Fhat blocks_coupled mismatch!"
+    return True
+
+
+def validate_universal_entry(entry, port_mq_map, run_dual_check=True):
+    pid = entry["port_id"]
+    assert pid in port_mq_map, f"Invalid port_id {pid}!"
+    assert sorted(entry["mq_strs"]) == port_mq_map[pid], f"Port {pid} mq_strs mismatch!"
+    bn, bd = entry["bound"]
+    dn, dd = entry["dual"]["target_num"], entry["dual"]["target_den"]
+    bf = Fraction(bn, bd)
+    df = Fraction(dn, dd)
+    assert bf == df, f"Port {pid} advertised bound {bf} != dual target {df}!"
+    assert df >= Fraction(53, 47), f"Port {pid} bound {df} < 53/47!"
+    assert len(entry["dual"]["S"]) == 0, f"Port {pid} has non-zero slack!"
+    if run_dual_check:
+        assert verify_dual_cert(entry["mq_strs"], entry["blocks"], entry["dual"])
+    return df
+
+
+def run_negative_controls(vstar, fhat, uni_first, cls_data, port_mq_map):
     passed = 0
     # Control 1-6: Tamper with V* coupled dual (bound, sign, weight, slack, eq weight, missing row)
     mq = vstar["mq_strs"]
@@ -535,32 +589,43 @@ def run_negative_controls(vstar, fhat, uni_first):
             ok = True
         assert ok, f"Negative control Uni#0 {mode} failed to reject!"
         passed += 1
-    # Control 25-28: Universal bound spoof, non-zero slack rejection, pid collision, missing Goldilocks Z
+    # Control 25-28: Genuine mutated-JSON attacks exercised through production validators!
+    u_mut = json.loads(json.dumps(uni_first))
+    u_mut["bound"] = [2, 1]
     ok = False
     try:
-        assert Fraction(2, 1) == Fraction(uni_first["dual"]["target_num"], uni_first["dual"]["target_den"])
+        validate_universal_entry(u_mut, port_mq_map, run_dual_check=False)
     except AssertionError:
         ok = True
-    assert ok; passed += 1
+    assert ok, "Negative control 25 (universal bound spoof) failed to reject!"
+    passed += 1
+    v_mut = json.loads(json.dumps(vstar))
+    v_mut["block_2c"] = v_mut["blocks_coupled"][0]
     ok = False
     try:
-        assert len([[0, 1]]) == 0
+        validate_vstar_specs_and_goldilocks(v_mut)
     except AssertionError:
         ok = True
-    assert ok; passed += 1
+    assert ok, "Negative control 26 (V* block_2c substitution) failed to reject!"
+    passed += 1
+    c_mut = json.loads(json.dumps(cls_data))
+    c_mut["matroids"][0]["vertex_map"]["3"]["port_id"] = 0
     ok = False
     try:
-        p_map = {0: (0, 0)}
-        assert p_map[0] == (0, 3)
+        verify_classification(c_mut)
     except AssertionError:
         ok = True
-    assert ok; passed += 1
+    assert ok, "Negative control 27 (classification pid collision) failed to reject!"
+    passed += 1
+    v_mut2 = json.loads(json.dumps(vstar))
+    v_mut2["goldilocks_barriers"].pop()
     ok = False
     try:
-        assert {(1, 2)} == {(1, 2), (1, 4)}
+        validate_vstar_specs_and_goldilocks(v_mut2)
     except AssertionError:
         ok = True
-    assert ok; passed += 1
+    assert ok, "Negative control 28 (missing Goldilocks Z set) failed to reject!"
+    passed += 1
     return passed
 
 
@@ -569,12 +634,15 @@ def main():
     ast_res = self_ast_audit()
     print(f"[1/5] Self-AST Zero-Float Audit: PASS {ast_res}", flush=True)
 
-    port_mq_map = verify_classification()
+    with open(os.path.join(CERT_DIR, "classification_39_142.json"), "r", encoding="utf-8") as fh:
+        cls_data = json.load(fh)
+    port_mq_map = verify_classification(cls_data)
     print(f"[2/5] Combinatorial Classification (70 -> 16 -> 743 -> 39 matroids -> 312 -> 142 ports): PASS", flush=True)
 
     # Verify V* (21 exact integer certificates)
     with open(os.path.join(CERT_DIR, "cert_Vstar.json"), "r", encoding="utf-8") as fh:
         vstar = json.load(fh)
+    validate_vstar_specs_and_goldilocks(vstar)
     mq_v = vstar["mq_strs"]
     b_unc = [vstar["blocks_coupled"][0]]
     b_cnd = [vstar["blocks_coupled"][1]]
@@ -624,6 +692,7 @@ def main():
     # Verify Fhat (6 exact integer certificates + Ingleton equalization + beats BF 2025 38/33)
     with open(os.path.join(CERT_DIR, "cert_Fhat.json"), "r", encoding="utf-8") as fh:
         fhat = json.load(fh)
+    validate_fhat_specs(fhat)
     mq_f = fhat["mq_strs"]
     bf_cp = fhat["blocks_coupled"]
     bf_g  = [bf_cp[0]]
@@ -668,21 +737,13 @@ def main():
     for entry in uni:
         pid = entry["port_id"]
         seen_pids.add(pid)
-        assert sorted(entry["mq_strs"]) == port_mq_map[pid], f"Port {pid} mq_strs mismatch!"
-        bn, bd = entry["bound"]
-        dn, dd = entry["dual"]["target_num"], entry["dual"]["target_den"]
-        bf = Fraction(bn, bd)
-        df = Fraction(dn, dd)
-        assert bf == df, f"Port {pid} advertised bound {bf} != dual target {df}!"
-        assert df >= Fraction(53, 47), f"Port {pid} bound {df} < 53/47!"
-        assert len(entry["dual"]["S"]) == 0, f"Port {pid} has non-zero slack!"
+        df = validate_universal_entry(entry, port_mq_map, run_dual_check=True)
         if min_bound is None or df < min_bound:
             min_bound = df
-        assert verify_dual_cert(entry["mq_strs"], entry["blocks"], entry["dual"])
     assert seen_pids == set(range(142))
     print(f"[5/5] Universal 142/142 Ports Certified (min={min_bound}, max |S|={max_slack}): PASS", flush=True)
 
-    n_neg = run_negative_controls(vstar, fhat, uni[0])
+    n_neg = run_negative_controls(vstar, fhat, uni[0], cls_data, port_mq_map)
     print(f"[NEG] Adversarial Negative Controls: {n_neg}/{n_neg} REJECTED AS EXPECTED", flush=True)
     print(f"\nALL 169 EXACT INTEGER CERTIFICATES + CLASSIFICATION + {n_neg} NEGATIVE CONTROLS VERIFIED IN {int(time.time() - t0)}s (ZERO FLOATS)!", flush=True)
 

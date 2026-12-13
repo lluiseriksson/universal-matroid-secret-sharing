@@ -12,6 +12,22 @@ import sympy as sp
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CERT_DIR = os.path.join(BASE_DIR, "certificates")
 
+# Independently hardcoded canonical access structures and block specifications
+EXPECTED_VSTAR_MQ = ['123', '145', '167', '1246', '1247', '1256', '1257', '1346', '1347', '1356', '1357', '2346', '2347', '2356', '2357', '2367', '2456', '2457', '2467', '2567', '3456', '3457', '3467', '3567']
+EXPECTED_VSTAR_B_UNCOND = {'steps': [[[4, 8, 64, 128], [0, 1, 4, 5]]], 'extra_perms': None}
+EXPECTED_VSTAR_B_COND = {'steps': [[[64, 128], [1, 2, 4]]], 'extra_perms': None}
+EXPECTED_VSTAR_B_2C = {'steps': [[[12, 192], [0, 1, 4, 5]], [[12, 192], [0, 1, 4, 5]]], 'extra_perms': [[0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 8, 9]]}
+EXPECTED_GOLDILOCKS_Z = {
+    (1, 2), (1, 4), (2, 4), (1,), (2,), (4,),
+    (0, 1, 2, 4), (1, 2, 3, 4), (1, 2, 4, 5),
+    (0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (1, 2, 3, 4, 5),
+    (0, 1, 2, 3, 4, 5),
+}
+EXPECTED_FHAT_MQ = ['123', '145', '167', '246', '257', '347', '1256', '1356', '2356', '3456', '3567']
+EXPECTED_FHAT_BG = {'steps': [[[1, 16], [1, 3, 5, 7]], [[2, 16], [2, 3, 6, 7]]], 'extra_perms': None}
+EXPECTED_FHAT_BSEC = {'steps': [[[1, 32, 8, 64], [1, 4, 2, 7]]], 'extra_perms': None}
+
+
 
 def perm_mask(m, p):
     out = 0
@@ -238,16 +254,62 @@ def check_primal_sympy(asm, primal):
         assert sum(x[c] * sp.Integer(v) for c, v in it) <= 0
 
 
+def _recompute_142_port_mq_map(cls):
+    port_mq_map = {}
+    for m in cls["matroids"]:
+        cs = set(m["ch_masks"])
+        for v in range(8):
+            vm = m["vertex_map"][str(v)]
+            pid = vm["port_id"]; rep = vm["dealer_rep"]
+            if pid not in port_mq_map:
+                perm = [rep] + [u for u in range(8) if u != rep]
+                inv_p = [0] * 8
+                for i, u in enumerate(perm): inv_p[u] = i
+                ch_rel = {perm_mask(x, inv_p) for x in cs}
+                mq3 = [frozenset(u for u in range(1, 8) if (x >> u) & 1) for x in ch_rel if (x & 1)]
+                forb4 = {frozenset(u for u in range(1, 8) if (x >> u) & 1) for x in ch_rel if not (x & 1)}
+                mq = list(mq3)
+                for comb in itertools.combinations(range(1, 8), 4):
+                    fs = frozenset(comb)
+                    if not any(q.issubset(fs) for q in mq3) and fs not in forb4:
+                        mq.append(fs)
+                port_mq_map[pid] = sorted("".join(str(u) for u in sorted(q)) for q in mq)
+    return port_mq_map
+
+
 def test_classification_39_and_142():
     with open(os.path.join(CERT_DIR, "classification_39_142.json")) as fh:
         cls = json.load(fh)
+    all4 = [m for m in range(256) if bin(m).count("1") == 4]
+    assert len(all4) == 70
+    v5 = [15, 51, 60, 204, 240]
+    forb = 195
+    extra = [m for m in all4 if m not in v5 and m != forb and all(bin(m & h).count("1") <= 2 for h in v5)]
+    assert len(extra) == 16
+    expected_743 = set()
+    def _dfs(idx, cur):
+        if idx == len(extra):
+            expected_743.add(frozenset(cur))
+            return
+        _dfs(idx + 1, cur)
+        cand = extra[idx]
+        if all(bin(cand & h).count("1") <= 2 for h in cur):
+            _dfs(idx + 1, cur + [cand])
+    _dfs(0, list(v5))
+    assert len(expected_743) == 743
     assert cls["n_labeled_v5_extensions"] == 743
     assert cls["n_matroid_classes"] == 39
     assert cls["n_canonical_ports"] == 142
+    assert len(cls["labeled_to_class"]) == 743
+    assert len(cls["matroids"]) == 39
     canon = [set(m["ch_masks"]) for m in cls["matroids"]]
+    seen_labeled = set()
     for e in cls["labeled_to_class"]:
+        fs = frozenset(e["ch_masks"])
+        seen_labeled.add(fs)
         mapped = {perm_mask(m, e["perm_to_canon"]) for m in e["ch_masks"]}
         assert mapped == canon[e["class_id"]]
+    assert seen_labeled == expected_743
     all_s8 = list(itertools.permutations(range(8)))
     sigs = {min(tuple(sorted(perm_mask(x, p) for x in m["ch_masks"])) for p in all_s8) for m in cls["matroids"]}
     assert len(sigs) == 39
@@ -279,6 +341,9 @@ def test_classification_39_and_142():
 def test_vstar_strong_duality_and_goldilocks():
     with open(os.path.join(CERT_DIR, "cert_Vstar.json")) as fh:
         v = json.load(fh)
+    assert v["mq_strs"] == EXPECTED_VSTAR_MQ
+    assert v["blocks_coupled"] == [EXPECTED_VSTAR_B_UNCOND, EXPECTED_VSTAR_B_COND]
+    assert v["block_2c"] == EXPECTED_VSTAR_B_2C
     mq = v["mq_strs"]
     assert sp.Rational(v["dual_coupled"]["target_num"], v["dual_coupled"]["target_den"]) == sp.Rational(53, 47)
     assert sp.Rational(v["primal_coupled"]["exp_num"], v["primal_coupled"]["exp_den"]) == sp.Rational(53, 47)
@@ -324,6 +389,8 @@ def test_vstar_strong_duality_and_goldilocks():
 def test_fhat_strong_duality_and_equalization():
     with open(os.path.join(CERT_DIR, "cert_Fhat.json")) as fh:
         f = json.load(fh)
+    assert f["mq_strs"] == EXPECTED_FHAT_MQ
+    assert f["blocks_coupled"] == [EXPECTED_FHAT_BG, EXPECTED_FHAT_BSEC]
     mq = f["mq_strs"]
     assert sp.Rational(f["dual_coupled"]["target_num"], f["dual_coupled"]["target_den"]) == sp.Rational(144, 125)
     assert sp.Rational(f["primal_coupled"]["exp_num"], f["primal_coupled"]["exp_den"]) == sp.Rational(144, 125)
@@ -351,10 +418,19 @@ def test_fhat_strong_duality_and_equalization():
 
 
 def test_universal_142_all_ge_53_47():
+    with open(os.path.join(CERT_DIR, "classification_39_142.json")) as fh:
+        cls = json.load(fh)
+    port_mq_map = _recompute_142_port_mq_map(cls)
+    assert set(port_mq_map.keys()) == set(range(142))
     with open(os.path.join(CERT_DIR, "universal_142_duals.json")) as fh:
         uni = json.load(fh)
     assert len(uni) == 142
+    seen_pids = set()
     for entry in uni:
+        pid = entry["port_id"]
+        assert pid not in seen_pids and pid in port_mq_map
+        seen_pids.add(pid)
+        assert sorted(entry["mq_strs"]) == port_mq_map[pid]
         bn, bd = entry["bound"]
         dn, dd = entry["dual"]["target_num"], entry["dual"]["target_den"]
         assert sp.Rational(bn, bd) == sp.Rational(dn, dd)
@@ -362,3 +438,4 @@ def test_universal_142_all_ge_53_47():
         assert len(entry["dual"]["S"]) == 0
         asm = rebuild_sympy_lp(entry["mq_strs"], entry["blocks"])
         check_dual_sympy(asm, entry["dual"])
+    assert seen_pids == set(range(142))
