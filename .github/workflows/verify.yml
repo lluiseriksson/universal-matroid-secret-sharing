@@ -1,0 +1,42 @@
+name: Verify Universal Matroid Secret Sharing (3 Layers)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Layer 1 — Pure-Stdlib Zero-Float Verifier (AST=0,0,0,0)
+        run: python3 verify_universal_zero_float.py
+      - name: Install pytest and SymPy
+        run: pip install --no-cache-dir pytest sympy
+      - name: Layer 2 — Code-Independent pytest + SymPy Rational Suite
+        run: pytest -W error -v test_universal_matroid_ss.py
+
+  verify-lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Layer 3 — Pure-Init Lean 4.36.0 Kernel Proofs + Axiom Audit
+        run: |
+          cd lean
+          export LEAN_PATH="$PWD"
+          lean -DwarningAsError=true -o MatroidSSCore.olean MatroidSSCore.lean
+          lean -DwarningAsError=true -o CertVstar.olean CertVstar.lean
+          lean -DwarningAsError=true -o CertFhat.olean CertFhat.lean
+          lean -DwarningAsError=true -o Classification39.olean Classification39.lean
+          lean -DwarningAsError=true -o UniversalMatroidSS.olean UniversalMatroidSS.lean
+          lean -DwarningAsError=true AuditAxioms.lean | tee axioms.out
+          ! grep -E "sorryAx|ofReduceBool|trustCompiler" axioms.out

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+certificates/ports_cache/
+lean/*.olean
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+build_pdf.sh
+blind_*.txt
+blind_*.md
