@@ -220,21 +220,22 @@ def make_fig2_universal_142():
 def make_fig3_fhat_and_landscape():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.3), gridspec_kw={"width_ratios": [0.95, 1.35]})
 
-    # Panel A: Fhat Cross-Violation Coupling + Ingleton Equalization
-    cats = [r"Solo $B_{\mathrm{sec}}$" + "\n(12v, 2nd viol.)",
-            r"Solo $B_G$" + "\n(Gürpınar 2024)",
-            r"Coupled $B_G \cap B_{\mathrm{sec}}$" + "\n(This Work)"]
-    vals = [8/7, 23/20, 144/125]
-    lbls = [r"$8/7 \approx 1.1429$", r"$23/20 = 1.1500$", r"$144/125 = 1.1520$"]
-    cols = [C_SKY, C_ORANGE, C_GREEN]
-    x = np.arange(3)
-    bars = ax1.bar(x, [v - 1.135 for v in vals], bottom=1.135, width=0.52, color=cols, edgecolor=C_DARK, linewidth=0.8)
+    # Panel A: Fhat Cross-Violation Coupling + Ingleton Equalization (incl. BF 2025 38/33!)
+    cats = [r"Solo $B_{\mathrm{sec}}$" + "\n(12v)",
+            r"Solo $B_G$" + "\n(Gürp. 2024)",
+            "BF (2025)\n4-AK",
+            r"$B_G \cap B_{\mathrm{sec}}$" + "\n(This Work)"]
+    vals = [8/7, 23/20, 38/33, 144/125]
+    lbls = [r"$8/7$", r"$23/20$", r"$38/33$", r"$144/125$"]
+    cols = [C_SKY, C_ORANGE, C_PURPLE, C_GREEN]
+    x = np.arange(4)
+    bars = ax1.bar(x, [v - 1.135 for v in vals], bottom=1.135, width=0.56, color=cols, edgecolor=C_DARK, linewidth=0.8)
     for bar, v, t in zip(bars, vals, lbls):
-        ax1.text(bar.get_x() + bar.get_width()/2, v + 0.00055, t,
-                 ha="center", va="bottom", fontsize=8.3,
+        ax1.text(bar.get_x() + bar.get_width()/2, v + 0.0005, t,
+                 ha="center", va="bottom", fontsize=8.2,
                  fontweight="bold" if "144/125" in t else "normal",
                  color=C_GREEN if "144/125" in t else C_DARK)
-    ax1.axhline(23/20, color=C_VERM, linestyle="--", linewidth=1.0, alpha=0.8)
+    ax1.axhline(38/33, color=C_PURPLE, linestyle="--", linewidth=1.0, alpha=0.85)
     # Inset annotation box for Ingleton equalization
     eq_box = (
         "Exact Primal Equalization\n"
@@ -254,7 +255,7 @@ def make_fig3_fhat_and_landscape():
     # Panel B: Complete 9-Port Classic Matroid Landscape (FKMP 2020 -> Gurpinar 2024 -> Cycle 73 -> This Work)
     ports = [r"$V^*$", r"$Q$", r"$F$", r"$A$", r"$V_0$", r"$F^*$", r"$Q^*$", r"$\hat{F}$", r"$A^*$"]
     fkmp =  [9/8,  9/8,    9/8,    9/8,    33/29,   42/37, 33/29, 42/37,   33/29]
-    gurp =  [9/8,  17/15,  17/15,  57/50,  561/491, 8/7,   8/7,   23/20,   52/45]
+    gurp =  [9/8,  17/15,  17/15,  57/50,  561/491, 8/7,   8/7,   38/33,   52/45]
     best =  [53/47, 67/59, 25/22,  202/177, 561/491, 8/7,  8/7,   144/125, 52/45]
     src_tag = ["this", "c73", "c73", "c73", "prev", "prev", "prev", "this", "prev"]
 

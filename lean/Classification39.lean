@@ -850,6 +850,154 @@ private def labeledWit743_c7 : List (List Nat × Nat × List Nat) := [
 ]
 def labeledWit743 : List (List Nat × Nat × List Nat) := labeledWit743_c0 ++ labeledWit743_c1 ++ labeledWit743_c2 ++ labeledWit743_c3 ++ labeledWit743_c4 ++ labeledWit743_c5 ++ labeledWit743_c6 ++ labeledWit743_c7
 
+private def canonPorts142_c0 : List (Nat × Nat) := [
+  (0, 0),
+  (0, 2),
+  (1, 0),
+  (1, 1),
+  (1, 2),
+  (1, 3),
+  (2, 0),
+  (2, 1),
+  (2, 2),
+  (2, 3),
+  (2, 4),
+  (2, 6),
+  (3, 0),
+  (3, 1),
+  (3, 2),
+  (3, 3),
+  (3, 6),
+  (3, 7),
+  (4, 0),
+  (4, 1),
+  (4, 2),
+  (4, 6),
+  (5, 0),
+  (5, 1),
+  (5, 3),
+  (5, 6),
+  (6, 0),
+  (6, 1),
+  (6, 2),
+  (6, 3),
+  (7, 0),
+  (7, 1),
+  (7, 2),
+  (8, 0),
+  (8, 2),
+  (9, 0),
+  (9, 1),
+  (10, 0),
+  (10, 1),
+  (10, 2),
+  (10, 3),
+  (11, 0),
+  (11, 1),
+  (11, 2),
+  (11, 4),
+  (12, 0),
+  (12, 2),
+  (13, 0),
+  (13, 1),
+  (13, 2),
+  (13, 3),
+  (14, 0),
+  (14, 1),
+  (14, 2),
+  (14, 3),
+  (14, 4),
+  (14, 7),
+  (15, 0),
+  (15, 1),
+  (15, 2),
+  (16, 0),
+  (16, 2),
+  (17, 0),
+  (17, 1),
+  (17, 2),
+  (18, 0),
+  (18, 1),
+  (18, 2),
+  (18, 3),
+  (18, 6),
+  (18, 7),
+  (19, 0),
+  (19, 1),
+  (20, 0),
+  (20, 1),
+  (20, 2),
+  (20, 3),
+  (20, 4),
+  (20, 5),
+  (21, 0)
+]
+private def canonPorts142_c1 : List (Nat × Nat) := [
+  (21, 2),
+  (21, 3),
+  (21, 4),
+  (22, 0),
+  (22, 2),
+  (23, 0),
+  (23, 1),
+  (23, 2),
+  (23, 3),
+  (23, 4),
+  (23, 5),
+  (24, 0),
+  (24, 1),
+  (24, 2),
+  (25, 0),
+  (25, 2),
+  (26, 0),
+  (26, 1),
+  (26, 2),
+  (26, 3),
+  (26, 4),
+  (26, 5),
+  (26, 6),
+  (26, 7),
+  (27, 0),
+  (27, 2),
+  (27, 4),
+  (27, 6),
+  (28, 0),
+  (28, 1),
+  (28, 2),
+  (29, 0),
+  (29, 1),
+  (29, 2),
+  (29, 3),
+  (30, 0),
+  (30, 2),
+  (31, 0),
+  (31, 1),
+  (31, 2),
+  (31, 3),
+  (32, 0),
+  (32, 2),
+  (33, 0),
+  (33, 1),
+  (33, 2),
+  (33, 6),
+  (34, 0),
+  (34, 1),
+  (34, 2),
+  (34, 3),
+  (35, 0),
+  (35, 2),
+  (36, 0),
+  (36, 2),
+  (36, 3),
+  (37, 0),
+  (37, 2),
+  (37, 3),
+  (37, 4),
+  (38, 0),
+  (38, 2)
+]
+def canonPorts142 : List (Nat × Nat) := canonPorts142_c0 ++ canonPorts142_c1
+
 private def portWit312_c0 : List (Nat × Nat × Nat × Nat × List Nat) := [
   (0, 0, 0, 0, [0, 1, 2, 3, 4, 5, 6, 7]),
   (0, 1, 0, 0, [1, 0, 2, 3, 4, 5, 6, 7]),
@@ -1186,9 +1334,14 @@ def checkLabeledWit (w : List Nat × Nat × List Nat) : Bool :=
   | none => false
   | some c => mapMatroid p ms == sortNat c
 
+def pairsDistinct : List (Nat × Nat) → Bool
+  | [] => true
+  | x :: xs => !(xs.contains x) && pairsDistinct xs
+
 def checkPortWit (w : Nat × Nat × Nat × Nat × List Nat) : Bool :=
   let (mid, v, pid, rep, g) := w
   mid < 39 && v < 8 && pid < 142 && rep < 8 &&
+  canonPorts142[pid]? == some (mid, rep) &&
   isPermOn 8 g && listGetD g v 99 == rep &&
   match canon39[mid]? with
   | none => false
@@ -1198,6 +1351,8 @@ theorem count_all4 : all4Subsets.length = 70 := by decide
 theorem count_extraCands : extraCands.length = 16 := by decide
 theorem count_labeled743 : all743Labeled.length = 743 := by decide
 theorem count_canon39 : canon39.length = 39 := by decide
+theorem count_canonPorts142 : canonPorts142.length = 142 := by decide
+theorem canonPorts142_distinct : pairsDistinct canonPorts142 = true := by decide
 theorem count_portWit312 : portWit312.length = 312 := by decide
 
 theorem all_39_valid_sparse_paving :

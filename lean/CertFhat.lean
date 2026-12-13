@@ -2,7 +2,7 @@ import MatroidSSCore
 
 /-!
 # CertFhat: Lean 4.36.0 Kernel-Verified World Record (144/125)
-Matroid port Fhat: beats 23/20 (Gurpinar ISIT 2022 / Kybernetika 2024) via Cross-Violation Coupling.
+Fhat world record 144/125 > 38/33 (BF 2025) > 23/20 (Gurpinar 2022/2024)
 Exact zero-slack integer Farkas identity: 34560 * H(S_0) <= 30000 * R (|W|=1866, |U|=440, |S|=0).
 -/
 
@@ -2438,6 +2438,8 @@ theorem world_record
 theorem beats_standing :
     (144 : Int) * 20 > 125 * 23 := by
   decide
+
+theorem beats_standing_2025 : (144 : Int) * 33 > 125 * 38 := by decide
 
 theorem strict_synergy :
     (144 : Int) * 20 > 125 * 23 ∧

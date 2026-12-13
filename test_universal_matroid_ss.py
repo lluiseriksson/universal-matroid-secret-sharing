@@ -29,6 +29,10 @@ def rebuild_sympy_lp(mq_strs, block_specs):
         if all(frozenset(full[x] for x in q) in mq_sets for q in mq_sets):
             g8.append(full)
     g8.sort()
+    g8_set = set(g8)
+    for a in g8:
+        for b in g8:
+            assert tuple(a[b[i]] for i in range(8)) in g8_set, "g8 failed closure!"
     mq_masks = [sum(1 << int(c) for c in s) for s in mq_strs]
 
     base_orb = [-1] * 256
@@ -51,7 +55,7 @@ def rebuild_sympy_lp(mq_strs, block_specs):
             ok = True
             cur = 8
             for src_blocks, cond_vars in steps:
-                if set(g[v] for v in cond_vars) != set(cond_vars):
+                if set(ext[v] for v in cond_vars) != set(cond_vars):
                     ok = False
                     break
                 imgs = [perm_mask(sb, ext) for sb in src_blocks]
@@ -78,6 +82,9 @@ def rebuild_sympy_lp(mq_strs, block_specs):
                 if ng not in grp:
                     grp.add(ng)
                     q.append(ng)
+        for a in grp:
+            for b in grp:
+                assert tuple(a[b[i]] for i in range(n_vars)) in grp, "Block group failed closure!"
         grp = sorted(grp)
         N = 1 << n_vars
         orb = [-1] * N
@@ -241,22 +248,46 @@ def test_classification_39_and_142():
     for e in cls["labeled_to_class"]:
         mapped = {perm_mask(m, e["perm_to_canon"]) for m in e["ch_masks"]}
         assert mapped == canon[e["class_id"]]
-    pids = set()
+    all_s8 = list(itertools.permutations(range(8)))
+    sigs = {min(tuple(sorted(perm_mask(x, p) for x in m["ch_masks"])) for p in all_s8) for m in cls["matroids"]}
+    assert len(sigs) == 39
+    pid_to_canon = {}
+    total_orbs = 0
     for m in cls["matroids"]:
+        mid = m["matroid_id"]
         cs = set(m["ch_masks"])
+        aut_m = [p for p in all_s8 if {perm_mask(x, p) for x in cs} == cs]
+        exact_orbs = {min(p[v] for p in aut_m) for v in range(8)}
+        total_orbs += len(exact_orbs)
+        mat_pids = set()
         for v in range(8):
             vm = m["vertex_map"][str(v)]
             g = vm["aut_to_rep"]
-            assert g[v] == vm["dealer_rep"]
+            pid = vm["port_id"]; rep = vm["dealer_rep"]
+            assert g[v] == rep
             assert {perm_mask(x, g) for x in cs} == cs
-            pids.add(vm["port_id"])
-    assert pids == set(range(142))
+            if pid in pid_to_canon:
+                assert pid_to_canon[pid] == (mid, rep)
+            else:
+                pid_to_canon[pid] = (mid, rep)
+            mat_pids.add(pid)
+        assert len(mat_pids) == len(exact_orbs)
+    assert total_orbs == 142
+    assert set(pid_to_canon.keys()) == set(range(142)) and len(set(pid_to_canon.values())) == 142
 
 
 def test_vstar_strong_duality_and_goldilocks():
     with open(os.path.join(CERT_DIR, "cert_Vstar.json")) as fh:
         v = json.load(fh)
     mq = v["mq_strs"]
+    assert sp.Rational(v["dual_coupled"]["target_num"], v["dual_coupled"]["target_den"]) == sp.Rational(53, 47)
+    assert sp.Rational(v["primal_coupled"]["exp_num"], v["primal_coupled"]["exp_den"]) == sp.Rational(53, 47)
+    assert sp.Rational(v["dual_solo_uncond"]["target_num"], v["dual_solo_uncond"]["target_den"]) == sp.Rational(9, 8)
+    assert sp.Rational(v["primal_solo_uncond"]["exp_num"], v["primal_solo_uncond"]["exp_den"]) == sp.Rational(9, 8)
+    assert sp.Rational(v["dual_solo_2c"]["target_num"], v["dual_solo_2c"]["target_den"]) == sp.Rational(9, 8)
+    assert sp.Rational(v["primal_solo_2c"]["exp_num"], v["primal_solo_2c"]["exp_den"]) == sp.Rational(9, 8)
+    assert sp.Rational(v["primal_rm_saturated"]["exp_num"], v["primal_rm_saturated"]["exp_den"]) == sp.Rational(9, 8)
+    assert sp.Rational(v["primal_solo_cond_catalytic"]["exp_num"], v["primal_solo_cond_catalytic"]["exp_den"]) == sp.Rational(1, 1)
     asm_cp = rebuild_sympy_lp(mq, v["blocks_coupled"])
     check_dual_sympy(asm_cp, v["dual_coupled"])
     check_primal_sympy(asm_cp, v["primal_coupled"])
@@ -271,21 +302,39 @@ def test_vstar_strong_duality_and_goldilocks():
     check_primal_sympy(asm_rm, v["primal_rm_saturated"])
     asm_c = rebuild_sympy_lp(mq, [v["blocks_coupled"][1]])
     check_primal_sympy(asm_c, v["primal_solo_cond_catalytic"])
+    expected_z = {
+        (1, 2), (1, 4), (2, 4), (1,), (2,), (4,),
+        (0, 1, 2, 4), (1, 2, 3, 4), (1, 2, 4, 5),
+        (0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (1, 2, 3, 4, 5),
+        (0, 1, 2, 3, 4, 5),
+    }
+    seen_z = set()
     assert len(v["goldilocks_barriers"]) == 13
     for gb in v["goldilocks_barriers"]:
+        zt = tuple(sorted(gb["Z"]))
+        assert zt in expected_z and zt not in seen_z
+        seen_z.add(zt)
+        assert sp.Rational(gb["primal"]["exp_num"], gb["primal"]["exp_den"]) == sp.Rational(9, 8)
         bz = {"steps": [[[1 << 6, 1 << 7], gb["Z"]]], "extra_perms": None}
         asm_z = rebuild_sympy_lp(mq, [v["blocks_coupled"][0], bz])
         check_primal_sympy(asm_z, gb["primal"])
+    assert seen_z == expected_z
 
 
 def test_fhat_strong_duality_and_equalization():
     with open(os.path.join(CERT_DIR, "cert_Fhat.json")) as fh:
         f = json.load(fh)
     mq = f["mq_strs"]
+    assert sp.Rational(f["dual_coupled"]["target_num"], f["dual_coupled"]["target_den"]) == sp.Rational(144, 125)
+    assert sp.Rational(f["primal_coupled"]["exp_num"], f["primal_coupled"]["exp_den"]) == sp.Rational(144, 125)
+    assert sp.Rational(f["dual_solo_BG"]["target_num"], f["dual_solo_BG"]["target_den"]) == sp.Rational(23, 20)
+    assert sp.Rational(f["primal_solo_BG"]["exp_num"], f["primal_solo_BG"]["exp_den"]) == sp.Rational(23, 20)
+    assert sp.Rational(f["dual_solo_Bsec"]["target_num"], f["dual_solo_Bsec"]["target_den"]) == sp.Rational(8, 7)
+    assert sp.Rational(f["primal_solo_Bsec"]["exp_num"], f["primal_solo_Bsec"]["exp_den"]) == sp.Rational(8, 7)
     asm_cp = rebuild_sympy_lp(mq, f["blocks_coupled"])
     check_dual_sympy(asm_cp, f["dual_coupled"])
     check_primal_sympy(asm_cp, f["primal_coupled"])
-    assert sp.Rational(144, 125) > sp.Rational(23, 20)
+    assert sp.Rational(144, 125) > sp.Rational(38, 33) > sp.Rational(23, 20)
     asm_g = rebuild_sympy_lp(mq, [f["blocks_coupled"][0]])
     check_dual_sympy(asm_g, f["dual_solo_BG"])
     check_primal_sympy(asm_g, f["primal_solo_BG"])
@@ -307,7 +356,9 @@ def test_universal_142_all_ge_53_47():
     assert len(uni) == 142
     for entry in uni:
         bn, bd = entry["bound"]
-        assert sp.Rational(bn, bd) >= sp.Rational(53, 47)
+        dn, dd = entry["dual"]["target_num"], entry["dual"]["target_den"]
+        assert sp.Rational(bn, bd) == sp.Rational(dn, dd)
+        assert sp.Rational(dn, dd) >= sp.Rational(53, 47)
         assert len(entry["dual"]["S"]) == 0
         asm = rebuild_sympy_lp(entry["mq_strs"], entry["blocks"])
         check_dual_sympy(asm, entry["dual"])

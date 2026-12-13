@@ -18,13 +18,16 @@ import UniversalMatroidSS
 #print axioms MatroidSS.PortFhat.cert_valid
 #print axioms MatroidSS.PortFhat.world_record
 #print axioms MatroidSS.PortFhat.beats_standing
+#print axioms MatroidSS.PortFhat.beats_standing_2025
 #print axioms MatroidSS.PortFhat.strict_synergy
 
--- Exhaustive 39-matroid / 142-port combinatorial classification (9)
+-- Exhaustive 39-matroid / 142-port combinatorial classification (11)
 #print axioms MatroidSS.Class39.count_all4
 #print axioms MatroidSS.Class39.count_extraCands
 #print axioms MatroidSS.Class39.count_labeled743
 #print axioms MatroidSS.Class39.count_canon39
+#print axioms MatroidSS.Class39.count_canonPorts142
+#print axioms MatroidSS.Class39.canonPorts142_distinct
 #print axioms MatroidSS.Class39.count_portWit312
 #print axioms MatroidSS.Class39.all_39_valid_sparse_paving
 #print axioms MatroidSS.Class39.labeled_743_matches_generator

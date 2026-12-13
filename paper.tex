@@ -51,7 +51,7 @@ First, we universally improve the general secret-sharing lower bound of Bamilosh
   \sigma(\Gamma) \ge \frac{53}{47} = 1.12765957\ldots
 \]
 on at least eight ports of \emph{every} non-Ingleton-compliant sparse paving matroid $M = (Q, r)$ of arbitrary ground-set size $|Q| \ge 8$ and rank $r \ge 4$.
-Our proof kernel-certifies the exhaustive combinatorial reduction $70 \to 16 \to 743 \to 39$ minimal non-Ingleton $8$-point sparse paving matroids and $312 \to 142$ canonical secret-sharing ports in Lean~4.36.0, and certifies exact zero-slack integer Farkas duals ($|S|=0$) for all $142/142$ canonical ports ($78$ via $12$-variable two-copy blocks, $3$ via $12$-variable single-copy blocks, and all $61$ previously $9/8$-stuck ports via a new $12\text{v}{+}10\text{v}$ \emph{pruned catalytic coupling}).
+Our proof kernel-certifies the exhaustive combinatorial covering $70 \to 16 \to 743 \twoheadrightarrow 39$ minimal non-Ingleton $8$-point sparse paving matroids and consistent port reduction $312 \twoheadrightarrow 142$ into $142$ distinct canonical ports in Lean~4.36.0 (with exact $S_8$-non-isomorphism and $\Aut(M)$-orbit minimality independently verified in Layers~1--2), and certifies exact zero-slack integer Farkas duals ($|S|=0$) for all $142/142$ canonical ports ($78$ via $12$-variable two-copy blocks, $3$ via $12$-variable single-copy blocks, and the remaining $61$ ports---which do not exceed $9/8$ under those single/two-copy $V_5$-embedding blocks, including $V^*$---via a new $12\text{v}{+}10\text{v}$ \emph{pruned catalytic coupling}).
 
 Second, we resolve the sole explicit open failure among the nine classic $8$-point matroid ports reported by G\"urp\i nar (extended preprint \texttt{arXiv:2310.09232v2}, Section~6, accompanying~\cite{gurpinar2024bounds}): the dual V\'amos port $V^* \cong V_0^* \cong V_1$, establishing the certified world record $\sigma(V^*) \ge 53/47$ (strictly improving $9/8$, $\Delta = +1/376$).
 We prove two structural phenomena explaining both how the $9/8$ barrier is broken and why standard Copy-Lemma schemes fail on $V^*$:
@@ -62,10 +62,10 @@ Third, via \emph{Cross-Violation Coupling} on the $8$-point matroid port $\hat{F
 \[
   \sigma(\hat{F}) \ge \frac{144}{125} = 1.152000,
 \]
-strictly improving G\"urp\i nar's standing record $23/20 = 1.15$ (ISIT 2022, Theorem~2; \emph{Kybernetika} 2024, Theorem~4.2 and Table~2; extended preprint \texttt{arXiv:2310.09232v2}, Theorem~4.6) by $\Delta = +1/500$.
+strictly improving both G\"urp\i nar's $12$-variable Copy-Lemma bound $23/20 = 1.15$ (ISIT 2022, Theorem~2; \emph{Kybernetika} 2024, Theorem~4.2 and Table~2; extended preprint \texttt{arXiv:2310.09232v2}, Theorem~4.6; $\Delta = +1/500$) and the standing world record $38/33 = 1.151515\ldots$ established via $4$-AK extensions by Bamiloshin and Farr\`as (\emph{Journal of Algebraic Combinatorics}, 2025, Table~3; $\Delta = +2/4125$).
 At our archived exact rational coupled primal optimum ($L = 124{,}500$), the two distinct coupled Ingleton violations equalize identically to $-68/125$.
 
-Every certificate uses only bare-minimum Copy-Lemma marginal identity and conditional independence (zero exchangeability axioms) and passes three independent audit layers: (i) a pure-stdlib zero-float Python verifier (\texttt{AST=(0,0,0,0)}) checking all $169$ exact integer certificates ($21$ for $V^*$, $6$ for $\hat{F}$, $142$ universal duals), the exhaustive $743 \to 39 \to 142$ classification, and $24/24$ planted negative controls; (ii) a code-independent \texttt{pytest}/\texttt{SymPy} rational suite; and (iii) standalone pure-\texttt{Init} Lean~4.36.0 kernel proofs ($26/26$ audited theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorryAx}, zero \texttt{native\_decide}).
+Every certificate uses only bare-minimum Copy-Lemma marginal identity and conditional independence (zero exchangeability axioms) and passes three independent audit layers: (i) a pure-stdlib zero-float Python verifier (\texttt{AST=(0,0,0,0)}) checking all $169$ exact integer certificates ($21$ for $V^*$, $6$ for $\hat{F}$, $142$ universal duals), the exhaustive $743 \to 39 \to 142$ classification (including $S_8$-distinctness and orbit minimality), and $28/28$ planted negative controls; (ii) a code-independent \texttt{pytest}/\texttt{SymPy} rational suite with explicit subgroup closure checks; and (iii) standalone pure-\texttt{Init} Lean~4.36.0 kernel proofs ($29/29$ audited theorems, \texttt{-DwarningAsError=true}, zero \texttt{sorryAx}, zero \texttt{native\_decide}).
 All verification code, certificates, and Lean proofs are archived at \url{https://github.com/lluiseriksson/universal-matroid-secret-sharing} (MIT license).
 \end{abstract}
 
@@ -93,7 +93,8 @@ Over the past decade, two complementary research fronts have crystallized around
   \item \textbf{Benchmark lower bounds on the nine classic $8$-point matroid ports.}
   Farr\`as, Kaced, Mart\'{\i}n, and Padr\'o~\cite{farras2018improving,farras2020improving} introduced nine benchmark $8$-point non-representable matroid ports: the two non-isomorphic V\'amos ports $V_0$ and $V^* \cong V_0^* \cong V_1$, together with the seven ports $A, A^*, F, F^*, \hat{F}, Q, Q^*$ derived from $AG(3,2)'$, $F_8$, and $Q_8$.
   G\"urp\i nar and Romashchenko~\cite{gurpinar2019use} and G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds} advanced eight of these nine ports via $12$-variable symmetry-reduced Copy-Lemma linear programs, explicitly reporting in Section~6 of the extended preprint \texttt{arXiv:2310.09232v2}~\cite{gurpinar2024bounds} that the method \emph{failed} on the ninth port $V^*$ (which remained at $9/8$).
-  Recently, Eriksson~\cite{eriksson2026rmduality} introduced \emph{Resolution--Multiplicity Duality} in coupled $12$-variable Copy-Lemma projections, breaking G\"urp\i nar's records on $A$ ($57/50 \to 202/177$), $F$ ($17/15 \to 25/22$), and $Q$ ($17/15 \to 67/59$), while leaving $V^*$ (still pinned at $9/8$ even under RM-Duality) and $\hat{F}$ ($23/20$) open.
+  Bamiloshin and Farr\`as~\cite{bamiloshin2025optimizing} (Table~3) subsequently advanced $\hat{F}$ further from $23/20$ to $38/33 \approx 1.15152$ via optimized $4$-AK extensions while matching G\"urp\i nar's $52/45$ on $A^*$ and $8/7$ on $Q^*$.
+  Recently, Eriksson~\cite{eriksson2026rmduality} introduced \emph{Resolution--Multiplicity Duality} in coupled $12$-variable Copy-Lemma projections, breaking G\"urp\i nar's records on $A$ ($57/50 \to 202/177$), $F$ ($17/15 \to 25/22$), and $Q$ ($17/15 \to 67/59$), while leaving $V^*$ (still pinned at $9/8$ even under RM-Duality) and $\hat{F}$ ($38/33$) open.
 \end{enumerate}
 
 \subsection{Main Results}
@@ -145,10 +146,11 @@ Every LP optimum above is certified with exact zero duality gap by matching exac
 \label{thm:fhat}
 For the non-representable rank-$4$ $8$-element matroid port $\hat{F}$ (defined in Section~\ref{sec:prelim}), every finite discrete secret-sharing scheme satisfies
 \begin{equation}
-  \sigma(\hat{F}) \;\ge\; \frac{144}{125} \;=\; 1.152000 \qquad \Big(\text{strictly improving } \frac{23}{20} = 1.150000,\; \Delta = +\frac{1}{500}\Big).
+  \sigma(\hat{F}) \;\ge\; \frac{144}{125} \;=\; 1.152000 \qquad \Big(\text{beating } \frac{38}{33} \text{ by } +\frac{2}{4125} \text{ and } \frac{23}{20} \text{ by } +\frac{1}{500}\Big),
   \label{eq:fhat}
 \end{equation}
-Specifically, coupling G\"urp\i nar's $12$-variable sequential two-step Copy-Lemma block $B_G$ ($\opt(\mathcal{P}_{B_G}) = 23/20$, targeting $\Ing(04,37;15,26)$) with a second $12$-variable block $B_{\mathrm{sec}} = \mathrm{copy}(0,5,3,6 \mid 1,4,2,7)$ ($\opt(\mathcal{P}_{B_{\mathrm{sec}}}) = 8/7$, targeting the distinct violation $\Ing(14,27;05,36)$) achieves exact strong duality:
+strictly improving both the standing world record $38/33 \approx 1.15152$ of Bamiloshin and Farr\`as~\cite{bamiloshin2025optimizing} (Table~3) and G\"urp\i nar's $12$-variable Copy-Lemma bound $23/20 = 1.15$~\cite{gurpinar2022bounds,gurpinar2024bounds}.
+Specifically, coupling G\"urp\i nar's $12$-variable two-step Copy-Lemma block $B_G$ (Step~1: $\mathrm{copy}(0,4 \mid 1,3,5,7)$; Step~2: $\mathrm{copy}(1,4 \mid 2,3,6,7)$; $\opt(\mathcal{P}_{B_G}) = 23/20$, targeting $\Ing(04,37;15,26)$) with a second $12$-variable block $B_{\mathrm{sec}} = \mathrm{copy}(0,5,3,6 \mid 1,4,2,7)$ ($\opt(\mathcal{P}_{B_{\mathrm{sec}}}) = 8/7$, targeting the distinct violation $\Ing(14,27;05,36)$) achieves exact strong duality:
 \[
   \opt(\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}) \;=\; \frac{144}{125} \;>\; \max\!\Big(\frac{23}{20},\; \frac{8}{7}\Big).
 \]
@@ -181,8 +183,8 @@ For a rank-$4$ $8$-point sparse paving matroid on $Q = \{0,1,\dots,7\}$ with dea
 
 A matroid $M$ is \emph{Ingleton-compliant} if its rank function satisfies the Ingleton inequality~\cite{ingleton1971representation}
 \begin{align*}
-  \Ing(A,B;C,D) \;:=\;& h(A) + h(B) + h(AC) + h(AD) + h(BC) + h(BD) + h(CD) \\
-                      &- h(AB) - h(ABC) - h(ABD) - h(ACD) - h(BCD) \;\ge\; 0
+  \Ing(A,B;C,D) \;:=\;& h(AB) + h(AC) + h(AD) + h(BC) + h(BD) \\
+                      &- h(A) - h(B) - h(CD) - h(ABC) - h(ABD) \;\ge\; 0
 \end{align*}
 (equivalently $I(A;B) \le I(A;B \mid C) + I(A;B \mid D) + I(C;D)$) for all four subsets $A,B,C,D \subseteq Q$.
 Throughout, for a tuple of random variables $(X_0,\dots,X_{m-1})$ with Shannon entropy vector $h(S) = H(X_S)$ normalized to $h(\{0\}) = 1$, a secret-sharing scheme for $\Gamma$ with max share ratio $R = \max_{i \in \{1,\dots,7\}} h(\{i\})$ satisfies:
@@ -200,7 +202,7 @@ The V\'amos matroid $V_8$ on $\{0,\dots,7\}$ is the rank-$4$ sparse paving matro
 \]
 Its automorphism group partitions $\{0,\dots,7\}$ into two vertex orbits: $\{0,1,6,7\}$ (yielding the classic V\'amos port $V_0$ with $26$ minimal authorized coalitions) and $\{2,3,4,5\}$ (yielding $V_1$ with $24$ minimal authorized coalitions).
 In the dual access structure $\Gamma^*$ of an access structure $\Gamma$ on $P = \{1,\dots,7\}$, a subset $B \subseteq P$ is authorized iff $P \setminus B \notin \Gamma$.
-Direct verification confirms that $V_0^* \cong V_1$ (explicitly, $(4\,6)(5\,7)$ maps $V_0^*$ onto our canonical labeling $V^*$, while $0\mapsto 2, 1\mapsto 3, 3\mapsto 1, 4\mapsto 4, 5\mapsto 5, 6\mapsto 6, 7\mapsto 7$ maps $\port_2(V_8) = V_1$ onto $V^*$).
+Direct verification confirms that $V_0^* \cong V_1$ (explicitly, $(4\,6)(5\,7)$ on $\{1,\dots,7\}$ maps $V_0^*$ onto our canonical labeling $V^*$, while the full ground-set bijection $2\mapsto 0, 0\mapsto 2, 1\mapsto 3, 3\mapsto 1, 4\mapsto 4, 5\mapsto 5, 6\mapsto 6, 7\mapsto 7$ maps $\port_2(V_8) = V_1$ with dealer $2$ onto $V^*$ with dealer $0$).
 We work with the canonical labelings matching G\"urp\i nar~\cite{gurpinar2024bounds} (Table~2):
 \begin{itemize}
   \item \textbf{Dual V\'amos $V^*$ ($24$ minimal authorized coalitions, $|G_8| = |\Aut(V^*)| = 16$):}
@@ -279,7 +281,7 @@ For every element $p_0 \in Q'$, the port $\Gamma' = \port_{p_0}(M')$ is a minor 
 \begin{proof}
 By Nelson and van der Pol~\cite{nelson2018doubly} (Corollary~3.2) as formulated in Bamiloshin et al.~\cite{bamiloshin2020common} (Proposition~3.12 and Corollary~3.13), a rank-$r$ sparse paving matroid $M = (Q,r)$ fails the Ingleton inequality if and only if there exist five pairwise disjoint subsets $B, A_1, A_2, A_3, A_4 \subseteq Q$ with $|B| = r - 4$ and $|A_i| = 2$ such that $B \cup A_1 \cup A_4$ is a basis while the other five $r$-subsets $B \cup A_i \cup A_j$ ($1 \le i < j \le 4$, $(i,j) \ne (1,4)$) are circuit-hyperplanes.
 Contracting $B$ and deleting $Q \setminus (B \cup A_1 \cup A_2 \cup A_3 \cup A_4)$ produces a rank-$4$ sparse paving minor $M' = (Q', r')$ on $Q' = A_1 \cup A_2 \cup A_3 \cup A_4$ ($|Q'| = 8$) whose circuit-hyperplanes contain the five V\'amos sets $V_5$ and avoid $A_1 \cup A_4$, hence $M'$ is non-Ingleton-compliant.
-For any $p_0 \in Q'$, contracting $B$ (conditioning on shares of $B$) and deleting $Q \setminus (B \cup Q')$ (discarding shares outside $B \cup Q'$) converts any secret-sharing scheme for $\port_{p_0}(M)$ into a scheme for $\port_{p_0}(M')$ without increasing any share size~\cite{marti2010secret,bamiloshin2020common}, proving $\sigma(\port_{p_0}(M)) \ge \sigma(\port_{p_0}(M'))$.
+For any $p_0 \in Q'$, contracting $B$ and deleting $Q \setminus (B \cup Q')$ yields a valid induced distribution for $\port_{p_0}(M')$ whose share entropies are the averaged conditional entropies $H(X_i \mid X_B) \le H(X_i)$ ($i \in Q' \setminus \{p_0\}$), while $H(X_{p_0} \mid X_B) = H(X_{p_0})$ because $B \cup \{p_0\}$ is independent in $M$ (so $B$ is unauthorized in $\port_{p_0}(M)$); taking the conditional scheme conditioned on a realization $X_B = b$ with $\max_i H(X_i \mid X_B = b)$ at most the average (or passing directly to the conditional polymatroid $h'(S) = H(X_S \mid X_B)$ as in~\cite{marti2010secret,bamiloshin2020common}) proves $\sigma(\port_{p_0}(M)) \ge \sigma(\port_{p_0}(M'))$.
 \end{proof}
 
 \section{Dual \texorpdfstring{V\'amos $V^*$}{Vamos V*}: Catalytic Synergy and Goldilocks Pruning}
@@ -350,7 +352,7 @@ Solo $B_{\{1,2,4\}}$ (10v, catalytic) & $711$ & $1$ (Shannon) & $1$ & (trivial) 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig1_goldilocks_catalytic_Vstar.pdf}
-\caption{\textbf{(a)} Catalytic synergy on Dual V\'amos $V^*$: solo $B_{\mathrm{cond}}$ achieves only the trivial Shannon bound $1$, while solo $B_{\mathrm{uncond}}$, solo $B_{2c}$, Cycle~\#73 RM-Duality, and all $13$ Goldilocks neighbor relaxations collapse identically to $9/8$; only the exact $12\text{v}{+}10\text{v}$ coupling $B_{\mathrm{uncond}} \cap B_{\{1,2,4\}}$ breaks through to $53/47$. \textbf{(b)} The Goldilocks Conditioning-Set Pruning Lattice across $|Z| \in \{1,\dots,6\}$ around $Z^* = \{1,2,4\}$.}
+\caption{\textbf{(a)} Catalytic synergy on Dual V\'amos $V^*$: solo $B_{\mathrm{cond}}$ achieves only the trivial Shannon bound $1$, while solo $B_{\mathrm{uncond}}$, solo $B_{2c}$, RM-Duality~\cite{eriksson2026rmduality}, and all $13$ Goldilocks neighbor relaxations collapse identically to $9/8$; only the exact $12\text{v}{+}10\text{v}$ coupling $B_{\mathrm{uncond}} \cap B_{\{1,2,4\}}$ breaks through to $53/47$. \textbf{(b)} The Goldilocks Conditioning-Set Pruning Lattice across $|Z| \in \{1,\dots,6\}$ around $Z^* = \{1,2,4\}$.}
 \label{fig:goldilocks}
 \end{figure}
 
@@ -359,7 +361,7 @@ Solo $B_{\{1,2,4\}}$ (10v, catalytic) & $711$ & $1$ (Shannon) & $1$ & (trivial) 
 
 To lift the $53/47$ breakthrough on $V^*$ to a \emph{universal} theorem valid for every non-Ingleton sparse paving matroid of arbitrary size $|Q| \ge 8$ and rank $r \ge 4$, we perform a completely rigorous, kernel-verified exhaustive classification of all minimal non-Ingleton $8$-point rank-$4$ sparse paving matroids and certify an exact zero-slack integer Farkas dual for every single canonical port.
 
-\begin{proposition}[Exhaustive $70 \to 16 \to 743 \to 39 \to 312 \to 142$ Classification (Lean~4.36.0 Kernel-Verified)]
+\begin{proposition}[Exhaustive $70 \to 16 \to 743 \to 39 \to 312 \to 142$ Classification]
 \label{prop:class39}
 Up to $S_8$-isomorphism, there are exactly $39$ rank-$4$ sparse paving matroids on $\{0,\dots,7\}$ failing the Ingleton inequality, and their $39 \times 8 = 312$ vertex-ports partition under matroid automorphisms into exactly $142$ canonical secret-sharing ports.
 \end{proposition}
@@ -369,8 +371,9 @@ By BBFP~\cite{bamiloshin2020common} Proposition~3.12 (for $r=4$, $B = \emptyset$
 Among all $\binom{8}{4} = 70$ four-subsets of $\{0,\dots,7\}$, exactly $16$ subsets outside $V_5 \cup \{\{0,1,6,7\}\}$ satisfy the sparse paving compatibility condition $|H \cap H'| \le 2$ with every $H' \in V_5$.
 Exhaustive clique enumeration over pairwise-compatible subsets of these $16$ candidates generates exactly $743$ labeled non-Ingleton sparse paving extensions of $V_5$ avoiding $\{0,1,6,7\}$.
 Canonicalizing under $S_8$ partitions these $743$ labeled matroids into exactly $39$ pairwise non-isomorphic classes (recovering Mayhew and Royle~\cite{mayhew2008matroids}), with $|\mathcal{H}| \in [5, 13]$ (unique minimum $V_8$ with $5$ circuit-hyperplanes; unique maximum $AG(3,2)'$ with $13$).
-For each canonical matroid $M_i$ ($0 \le i \le 38$), computing $\Aut(M_i) \le S_8$ partitions its $8$ vertices into dealer orbits; summing across all $39$ matroids maps all $312$ vertex-ports surjectively onto exactly $142$ canonical ports.
-Every step of this chain---the exact counts $70, 16, 743, 39, 312$, sparse-paving validity of all $39$ representatives, explicit $S_8$ isomorphism witnesses for all $743$ labeled extensions, and explicit $\Aut(M_i)$ orbit witnesses for all $312$ vertex-ports---is formally proved by kernel reduction in \texttt{Classification39.lean} (Lean~4.36.0, zero \texttt{sorry}, zero \texttt{native\_decide}).
+For each canonical matroid $M_i$ ($0 \le i \le 38$), computing $\Aut(M_i) \le S_8$ partitions its $8$ vertices into dealer orbits; summing across all $39$ matroids partitions all $312$ vertex-ports into exactly $142$ canonical ports.
+In \texttt{Classification39.lean} (Lean~4.36.0, zero \texttt{sorry}, zero \texttt{native\_decide}), we formally kernel-certify every covering statement required by Theorem~\ref{thm:universal}: exact generator counts ($70, 16, 743$), sparse-paving validity of all $39$ representatives, explicit $S_8$-isomorphism witnesses covering all $743 \twoheadrightarrow 39$ labeled extensions, distinctness of the $142$ canonical $(\text{matroid}, \text{dealer})$ pairs \texttt{canonPorts142}, and explicit $\Aut(M_i)$-orbit witnesses mapping every one of the $312$ vertex-ports consistently onto its bound canonical representative \texttt{canonPorts142[pid]}.
+Exact pairwise $S_8$-non-isomorphism of the $39$ classes and exact $\Aut(M_i)$-orbit minimality ($142$ orbits) are additionally verified exhaustively over all $|S_8| = 40{,}320$ permutations in Layers~1 and~2.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:universal}]
@@ -378,18 +381,18 @@ Let $M = (Q, r)$ be any non-Ingleton sparse paving matroid with $|Q| \ge 8$ and 
 By Lemma~\ref{lem:minor-reduction}, $M$ contains a rank-$4$ $8$-element non-Ingleton sparse paving minor $M' = (Q', r')$ with $Q' \subseteq Q$, and every $p_0 \in Q'$ satisfies $\sigma(\port_{p_0}(M)) \ge \sigma(\port_{p_0}(M'))$.
 By Proposition~\ref{prop:class39}, $M'$ is isomorphic to one of the $39$ canonical matroids $M_i$, and for each of the $8$ choices of $p_0 \in Q'$, $\port_{p_0}(M')$ is isomorphic to one of the $142$ canonical ports $\Gamma_j$ ($0 \le j \le 141$).
 
-For every canonical port $\Gamma_j$ ($0 \le j \le 141$), we construct an explicit symmetry-reduced Copy-Lemma relaxation from one of three zero-exchangeability block families and extract an exact zero-slack integer Farkas dual certificate ($|S|=0$) stored in \texttt{certificates/universal\_142\_duals.json} ($10.95\,\text{MB}$, $151{,}748$ positive inequality weights, $38{,}448$ equality weights):
+For every canonical port $\Gamma_j$ ($0 \le j \le 141$), we construct an explicit symmetry-reduced Copy-Lemma relaxation from one of three zero-exchangeability block families and extract an exact zero-slack integer Farkas dual certificate ($|S|=0$) stored in \texttt{certificates/universal\_142\_duals.json} ($10.95\,\text{MiB}$, $151{,}748$ positive inequality weights, $38{,}448$ equality weights):
 \begin{enumerate}
   \item \textbf{12v Two-Copy Lumped-Pair Block ($78$ ports):} certifies $56$ ports at $561/491$, $21$ ports at $8/7$, and $1$ port ($A^*$) at $52/45$.
   \item \textbf{12v Single-Copy Unlumped Block ($3$ ports):} certifies $1$ port at $59/52$, $1$ port at $33/29$, and $1$ port ($A$) at $57/50$.
-  \item \textbf{12v+10v Pruned Catalytic Coupling ($61$ ports):} lifts \emph{every single one} of the $61$ remaining ports---the exact cohort previously trapped at BBFP's $9/8$ floor, including $V^*$---strictly past $9/8$ to $53/47$.
+  \item \textbf{12v+10v Pruned Catalytic Coupling ($61$ ports):} lifts \emph{every single one} of the $61$ remaining ports that do not exceed $9/8$ under our simple $V_5$-embedding two-copy/single-copy pass (including Dual V\'amos $V^*$ and all ports previously trapped at BBFP's $9/8$ floor, as well as $F$ and $Q$ whose higher known bounds~\cite{gurpinar2024bounds,eriksson2026rmduality} use distinct copy trees) strictly past $9/8$ to $53/47$.
 \end{enumerate}
 By Lemma~\ref{lem:coupling} and exact Farkas duality (independently audited for all $142/142$ certificates in Layers~1 and~2), every canonical port satisfies $\sigma(\Gamma_j) \ge 53/47$.
 Hence all eight ports $\port_{p_0}(M)$ ($p_0 \in Q'$) satisfy $\sigma(\port_{p_0}(M)) \ge 53/47$.
 \end{proof}
 
 Table~\ref{tab:universal142} and Figure~\ref{fig:universal142} summarize the exact certified bound spectrum across all $142$ canonical ports and all $39$ matroids.
-Across the entire $39$-matroid universe, the $12\text{v}{+}10\text{v}$ pruned catalytic coupling mechanism discovered on $V^*$ is not an isolated curiosity---it is the \emph{universal engine} that breaks the $9/8$ barrier on all $61$ previously stuck canonical ports.
+Across the entire $39$-matroid universe, the $12\text{v}{+}10\text{v}$ pruned catalytic coupling mechanism discovered on $V^*$ is not an isolated curiosity---it serves as a uniform universal mechanism that breaks the $9/8$ floor across all $61$ canonical ports not already lifted by direct $V_5$-embedding two-copy or single-copy blocks.
 
 \begin{table}[t]
 \centering
@@ -423,12 +426,13 @@ $52/45$ & $1.155556$ & $+11/360$ & $1$ & 12v Two-Copy Block ($A^*$) \\
 \section{Matroid Port \texorpdfstring{$\hat{F}$}{F-hat}: Cross-Violation Coupling and Exact Ingleton Equalization}
 \label{sec:fhat}
 
-On the benchmark matroid port $\hat{F}$ ($11$ minimal authorized coalitions, $|G_8|=4$, $111$ base orbits), G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds} established the standing world record $\sigma(\hat{F}) \ge 23/20 = 1.15$ using a $12$-variable sequential two-step Copy-Lemma block $B_G$ targeting the primary Ingleton violation $\Ing(04, 37; 15, 26)$:
+On the benchmark matroid port $\hat{F}$ ($11$ minimal authorized coalitions, $|G_8|=4$, $111$ base orbits), G\"urp\i nar~\cite{gurpinar2022bounds,gurpinar2024bounds} established the $12$-variable Copy-Lemma bound $\sigma(\hat{F}) \ge 23/20 = 1.15$ using a two-step Copy-Lemma block $B_G$ (matching Table~I of~\cite{gurpinar2022bounds}) targeting the primary Ingleton violation $\Ing(04, 37; 15, 26)$:
 \begin{itemize}
-  \item \emph{Step~1:} copy lumped pairs $(\{0,4\}, \{3,7\})$ conditioned on $\{1,2,5,6\}$, creating auxiliary variables $(8,9)$;
-  \item \emph{Step~2:} copy individual variables $(1, 5)$ conditioned on $\{0,2,4,6,8,9\}$, creating auxiliary variables $(10,11)$.
+  \item \emph{Step~1:} copy individual variables $(0, 4)$ conditioned on $\{1, 3, 5, 7\}$, creating auxiliary variables $(8, 9)$;
+  \item \emph{Step~2:} copy individual variables $(1, 4)$ conditioned on $\{2, 3, 6, 7\}$, creating auxiliary variables $(10, 11)$.
 \end{itemize}
-Because Step~2 breaks the $G_8$-symmetry ($|G_{B_1}| = 1$, $4{,}095$ orbits), $B_G$ extracts the full $23/20$ bound along $\Ing(04, 37; 15, 26)$.
+(Bamiloshin and Farr\`as~\cite{bamiloshin2025optimizing}, Table~3, subsequently raised the standing world record on $\hat{F}$ to $38/33 \approx 1.15152$ via $4$-AK extensions.)
+Because these two copy steps break the $G_8$-symmetry ($|G_{B_1}| = 1$, $4{,}095$ orbits), $B_G$ extracts the full $23/20$ bound along $\Ing(04, 37; 15, 26)$.
 However, inspecting the exact integer primal optimum of $\mathcal{P}_{B_G}$ ($L = 213{,}360$) reveals that $\hat{F}$ harbors a \emph{second, distinct} Ingleton violation $\Ing(14, 27; 05, 36)$ that $B_G$ leaves insufficiently constrained.
 
 We therefore couple $B_G$ on the shared $111$-orbit base cone $\Gamma_8 / G_8$ with a second $12$-variable block targeting this complementary violation:
@@ -436,9 +440,9 @@ We therefore couple $B_G$ on the shared $111$-orbit base cone $\Gamma_8 / G_8$ w
   B_{\mathrm{sec}} \;:=\; \mathrm{copy}(0, 5, 3, 6 \mid 1, 4, 2, 7) \qquad (|G_{B_2}| = 4,\; 1{,}535 \text{ orbits}).
 \]
 Alone, $B_{\mathrm{sec}}$ achieves only $\opt(\mathcal{P}_{B_{\mathrm{sec}}}) = 8/7 \approx 1.14286 < 23/20$.
-Yet coupling $\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}$ ($5{,}742$ variables, $87{,}896$ inequalities, $624$ equalities) forces both Ingleton violations to tighten simultaneously and lifts the exact LP optimum strictly past $23/20$ to
+Yet coupling $\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}$ ($5{,}742$ variables, $87{,}896$ inequalities, $624$ equalities) forces both Ingleton violations to tighten simultaneously and lifts the exact LP optimum strictly past both $23/20$ and the $2025$ standing record $38/33$ to
 \[
-  \opt(\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}) \;=\; \frac{144}{125} \;=\; 1.152000,
+  \opt(\mathcal{P}_{B_G} \cap \mathcal{P}_{B_{\mathrm{sec}}}) \;=\; \frac{144}{125} \;=\; 1.152000 \qquad \Big(\Delta = +\frac{2}{4125} \text{ over } \frac{38}{33},\; +\frac{1}{500} \text{ over } \frac{23}{20}\Big),
 \]
 certified with exact zero duality gap by a sparse zero-slack integer Farkas dual ($\text{scale} = 30{,}000$, $|W| = 1{,}866$, $|U| = 440$, $|S| = 0$) and a matching exact integer primal polymatroid ($L = 124{,}500$, $R = 143{,}424 / 124{,}500 = 144/125$; see Table~\ref{tab:fhat}).
 
@@ -472,19 +476,19 @@ Solo $B_{\mathrm{sec}}$ (12v) & $1{,}647$ & $8/7$ & $8/7$ & $(753, 224, 0)$ & $1
 \caption{Complete 2026 state of the art for general secret-sharing lower bounds $\sigma(\Gamma)$ across all nine classic $8$-point non-representable matroid ports.}
 \label{tab:classic9}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccccl@{}}
+\begin{tabular}{@{}lccccccl@{}}
 \toprule
-Port & FKMP (2020)~\cite{farras2020improving} & G\"urp\i nar (2019--2024)~\cite{gurpinar2019use,gurpinar2022bounds,gurpinar2024bounds} & Eriksson (2026)~\cite{eriksson2026rmduality} & \textbf{This Work} & Decimal & Mechanism \\
+Port & FKMP (2020)~\cite{farras2020improving} & G\"urp\i nar (2019--24)~\cite{gurpinar2019use,gurpinar2022bounds,gurpinar2024bounds} & BF (2025)~\cite{bamiloshin2025optimizing} & Eriksson (2026)~\cite{eriksson2026rmduality} & \textbf{This Work} & Decimal & Mechanism \\
 \midrule
-$V^*$ & $9/8$ & $9/8$ (\texttt{arXiv} Sec.~6) & $9/8$ (RM sat.) & $\mathbf{53/47}$ & $1.12766$ & \textbf{Pruned Catalytic Coupling} \\
-$Q$ & $9/8$ & $17/15$ & $\mathbf{67/59}$ & --- & $1.13559$ & RM-Duality~\cite{eriksson2026rmduality} \\
-$F$ & $9/8$ & $17/15$ & $\mathbf{25/22}$ & --- & $1.13636$ & RM-Duality~\cite{eriksson2026rmduality} \\
-$A$ & $9/8$ & $57/50$ & $\mathbf{202/177}$ & --- & $1.14124$ & RM-Duality~\cite{eriksson2026rmduality} \\
-$V_0$ & $33/29$ & $\mathbf{561/491}$ & --- & --- & $1.14257$ & 2-Copy Lumped~\cite{gurpinar2019use} \\
-$F^*$ & $42/37$ & $\mathbf{8/7}$ & --- & --- & $1.14286$ & 2-Copy Lumped~\cite{gurpinar2024bounds} \\
-$Q^*$ & $33/29$ & $\mathbf{8/7}$ & --- & --- & $1.14286$ & 2-Copy Lumped~\cite{gurpinar2024bounds} \\
-$\hat{F}$ & $42/37$ & $23/20$ & --- & $\mathbf{144/125}$ & $1.15200$ & \textbf{Cross-Violation Coupling} \\
-$A^*$ & $33/29$ & $\mathbf{52/45}$ & --- & --- & $1.15556$ & 2-Copy Lumped~\cite{gurpinar2024bounds} \\
+$V^*$ & $9/8$ & $9/8$ (\texttt{arXiv} Sec.~6) & --- & $9/8$ (RM sat.) & $\mathbf{53/47}$ & $1.12766$ & \textbf{Pruned Catalytic Coupling} \\
+$Q$ & $9/8$ & $17/15$ & --- & $\mathbf{67/59}$ & --- & $1.13559$ & RM-Duality~\cite{eriksson2026rmduality} \\
+$F$ & $9/8$ & $17/15$ & --- & $\mathbf{25/22}$ & --- & $1.13636$ & RM-Duality~\cite{eriksson2026rmduality} \\
+$A$ & $9/8$ & $57/50$ & --- & $\mathbf{202/177}$ & --- & $1.14124$ & RM-Duality~\cite{eriksson2026rmduality} \\
+$V_0$ & $33/29$ & $\mathbf{561/491}$ & --- & --- & --- & $1.14257$ & 2-Copy Lumped~\cite{gurpinar2019use} \\
+$F^*$ & $42/37$ & $\mathbf{8/7}$ & --- & --- & --- & $1.14286$ & 2-Copy Lumped~\cite{gurpinar2024bounds} \\
+$Q^*$ & $33/29$ & $\mathbf{8/7}$ & $8/7$ & --- & --- & $1.14286$ & 2-Copy / 2-AK~\cite{gurpinar2024bounds,bamiloshin2025optimizing} \\
+$\hat{F}$ & $42/37$ & $23/20$ & $38/33$ & --- & $\mathbf{144/125}$ & $1.15200$ & \textbf{Cross-Violation Coupling} \\
+$A^*$ & $33/29$ & $\mathbf{52/45}$ & $52/45$ & --- & --- & $1.15556$ & 2-Copy / 4-AK~\cite{gurpinar2024bounds,bamiloshin2025optimizing} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -492,7 +496,7 @@ $A^*$ & $33/29$ & $\mathbf{52/45}$ & --- & --- & $1.15556$ & 2-Copy Lumped~\cite
 \begin{figure}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_fhat_equalization_and_landscape.pdf}
-\caption{\textbf{(a)} Cross-violation coupling on $\hat{F}$ breaking G\"urp\i nar's standing record $23/20 = 1.15$ to $144/125 = 1.152$, with exact Ingleton-violation equalization at $-68/125$. \textbf{(b)} Complete progression of general lower bounds across all nine classic $8$-point non-representable matroid ports from FKMP (2020) and G\"urp\i nar (2019--2024) through Eriksson (2026) and this work.}
+\caption{\textbf{(a)} Cross-violation coupling on $\hat{F}$ breaking both G\"urp\i nar's $23/20 = 1.1500$ and Bamiloshin--Farr\`as (2025) $38/33 \approx 1.1515$ to $144/125 = 1.1520$, with exact Ingleton-violation equalization at $-68/125$ on the archived optimal witness. \textbf{(b)} Complete progression of general lower bounds across all nine classic $8$-point non-representable matroid ports from FKMP (2020) through G\"urp\i nar (2019--2024), Bamiloshin--Farr\`as (2025), Eriksson (2026), and this work.}
 \label{fig:fhat}
 \end{figure}
 
@@ -503,17 +507,17 @@ No floating-point LP solver output is trusted in any theorem of this paper: HiGH
 Every artifact in \url{https://github.com/lluiseriksson/universal-matroid-secret-sharing} is independently verified across three layers:
 
 \begin{enumerate}
-  \item \textbf{Layer 1 --- Pure-Stdlib Zero-Float Verifier (\texttt{verify\_universal\_zero\_float.py}, $55\,\text{s}$):}
+  \item \textbf{Layer 1 --- Pure-Stdlib Zero-Float Verifier (\texttt{verify\_universal\_zero\_float.py}):}
   Executes a self-AST audit confirming \texttt{AST=(0,0,0,0)} (zero float literals, zero \texttt{float()} calls, zero \texttt{/} true-division operators, zero third-party imports).
   Reconstructs every symmetry group and semantic constraint row from scratch in arbitrary-precision Python \texttt{int} arithmetic and verifies:
-  (i) the exhaustive $70 \to 16 \to 743 \to 39 \to 312 \to 142$ classification with explicit $S_8$ and $\Aut(M_i)$ witnesses;
-  (ii) all $21$ exact integer certificates for $V^*$ (strong duality at $53/47$, solo $9/8$, RM $9/8$, catalytic $1$, and all $13$ Goldilocks barriers);
-  (iii) all $6$ exact integer certificates for $\hat{F}$ (strong duality at $144/125$, solo $23/20$, solo $8/7$) and exact Ingleton equalization $-68/125 = -68/125$;
-  (iv) all $142/142$ universal integer Farkas duals ($\min = 53/47$, $\max |S| = 0$); and
-  (v) $24/24$ planted adversarial mutations rejected as expected.
+  (i) the exhaustive $70 \to 16 \to 743 \to 39 \to 312 \to 142$ classification, including exact pairwise $S_8$-non-isomorphism of all $39$ classes, exact $\Aut(M_i)$-orbit minimality ($142$ orbits), and strict $\texttt{pid} \mapsto (\text{mid}, \text{rep})$ uniqueness;
+  (ii) all $21$ exact integer certificates for $V^*$ against hardcoded expected rational targets ($53/47$, $9/8$, $1$) and the exact set of $13$ nonempty comparable Goldilocks subsets/supersets;
+  (iii) all $6$ exact integer certificates for $\hat{F}$ against hardcoded targets ($144/125 > 38/33 > 23/20$, $8/7$) and exact Ingleton equalization $-68/125 = -68/125$;
+  (iv) all $142/142$ universal integer Farkas duals (binding each advertised bound to its dual target, $\min = 53/47$, $\max |S| = 0$); and
+  (v) $28/28$ planted adversarial mutations rejected as expected.
 
-  \item \textbf{Layer 2 --- Code-Independent \texttt{pytest} + \texttt{SymPy} Suite (\texttt{test\_universal\_matroid\_ss.py}, $64\,\text{s}$):}
-  Passes \texttt{pytest -W error -v} ($4/4$ tests, zero warnings) without importing Layer~1 orbit helpers, independently reconstructing groups (with explicit subgroup closure checks) and verifying all $169$ certificates and the classification in exact \texttt{sympy.Rational} arithmetic.
+  \item \textbf{Layer 2 --- Code-Independent \texttt{pytest} + \texttt{SymPy} Suite (\texttt{test\_universal\_matroid\_ss.py}):}
+  Passes \texttt{pytest -W error -v} ($4/4$ tests, zero warnings) without importing Layer~1 orbit helpers, independently reconstructing all base and block symmetry groups (with explicit pairwise subgroup-closure assertions), checking $S_8$-distinctness and orbit minimality, and verifying all $169$ certificates against hardcoded targets in exact \texttt{sympy.Rational} arithmetic.
 
   \item \textbf{Layer 3 --- Standalone Pure-\texttt{Init} Lean~4.36.0 Kernel Proofs} (\texttt{lean/}, compiled with \texttt{-DwarningAsError=true}):
   Zero Mathlib, zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}.
@@ -521,17 +525,17 @@ Every artifact in \url{https://github.com/lluiseriksson/universal-matroid-secret
   \begin{itemize}\sloppy
     \item \texttt{MatroidSSCore.lean}: generalized multi-block integer Farkas soundness engine \texttt{verifyDualCert\_sound} for arbitrary variable counts $(n_1, n_2)$ (handling both $(12,10)$ for $V^*$ and $(12,12)$ for $\hat{F}$), pure-Shannon $\tau$-swap invariance, and \texttt{NatTree} dense index verification.
     \item \texttt{CertVstar.lean}: kernel-proves \texttt{PortVstar.world\_record} ($53 \cdot h_0(1) \le 47 \cdot R$), \texttt{beats\_standing} ($53/47 > 9/8$), and \texttt{strict\_synergy} ($53/47 > \max(9/8, 1)$).
-    \item \texttt{CertFhat.lean}: kernel-proves \texttt{PortFhat.world\_record} ($144 \cdot h_0(1) \le 125 \cdot R$), \texttt{beats\_standing} ($144/125 > 23/20$), and \texttt{strict\_synergy} ($144/125 > \max(23/20, 8/7)$).
-    \item \texttt{Classification39.lean}: kernel-proves the entire combinatorial classification $70 \to 16 \to 743 \to 39 \to 312 \to 142$ via $9$ kernel theorems (\texttt{count\_all4} through \texttt{all\_312\_ports\_covered\_by\_142}) using \emph{only} \texttt{[propext]} or zero axioms.
+    \item \texttt{CertFhat.lean}: kernel-proves \texttt{PortFhat.world\_record} ($144 \cdot h_0(1) \le 125 \cdot R$), \texttt{beats\_standing} ($144/125 > 23/20$), \texttt{beats\_standing\_2025} ($144/125 > 38/33$), and \texttt{strict\_synergy} ($144/125 > \max(23/20, 8/7)$).
+    \item \texttt{Classification39.lean}: kernel-proves the complete covering chain $70 \to 16 \to 743 \twoheadrightarrow 39$ and consistent canonical-port surjection $312 \twoheadrightarrow 142$ into \texttt{canonPorts142} via $11$ kernel theorems (\texttt{count\_all4} through \texttt{all\_312\_ports\_covered\_by\_142}) using \emph{only} \texttt{[propext]} or zero axioms.
     \item \texttt{UniversalMatroidSS.lean}: kernel-verifies all six symmetry groups (\texttt{groups\_Vstar\_valid}, \texttt{groups\_Fhat\_valid}) and exports \texttt{headline\_world\_records}.
-    \item \texttt{AuditAxioms.lean}: runs \texttt{\#print axioms} on all $26$ exported theorems, confirming strictly the standard Lean core axioms \texttt{[propext, Classical.choice, Quot.sound]} for the \texttt{Int}/\texttt{omega}-based soundness theorems, \texttt{[propext]} or empty for all classification, group-validity, and rational cross-product theorems, and zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}.
+    \item \texttt{AuditAxioms.lean}: runs \texttt{\#print axioms} on all $29$ exported theorems, confirming strictly the standard Lean core axioms \texttt{[propext, Classical.choice, Quot.sound]} for the \texttt{Int}/\texttt{omega}-based soundness theorems, \texttt{[propext]} or empty for all classification, group-validity, and rational cross-product theorems, and zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}.
   \end{itemize}
 \end{enumerate}
 
 \paragraph{Transparent Formal Scope.}
 For complete formal precision, we delineate the exact trust boundary of each verification layer:
-Layer~3 (Lean~4.36.0) kernel-certifies (a) the exact integer Farkas dual identities on abstract \texttt{Int}-valued \texttt{SymMultiBlockScheme} structures for $V^*$ ($53/47$) and $\hat{F}$ ($144/125$), (b) the pure-Shannon $\tau$-swap identity, (c) elementwise symmetry-group validity for $V^*$ and $\hat{F}$, and (d) the complete exhaustive combinatorial reduction $70 \to 16 \to 743 \to 39 \to 312 \to 142$.
-The distributional Copy Lemma, direct-sum $G_8$-symmetrization, real-entropy transfer of finite integer identities, and minor monotonicity (Lemmas~\ref{lem:copy}--\ref{lem:minor-reduction}) are proved analytically in Section~\ref{sec:prelim}; all $142$ universal integer Farkas duals and all $21 + 6$ strong-duality/Goldilocks primal-dual certificates are independently verified in exact zero-float Python and \texttt{SymPy} (Layers~1 and~2).
+Layer~3 (Lean~4.36.0) kernel-certifies (a) the exact integer Farkas dual identities on abstract \texttt{Int}-valued \texttt{SymMultiBlockScheme} structures for $V^*$ ($53/47$) and $\hat{F}$ ($144/125$), (b) the pure-Shannon $\tau$-swap identity, (c) elementwise symmetry-group validity for $V^*$ and $\hat{F}$, and (d) the complete exhaustive covering chain $70 \to 16 \to 743 \twoheadrightarrow 39$ and consistent canonical-port surjection $312 \twoheadrightarrow 142$ into the $142$ distinct canonical pairs \texttt{canonPorts142} (which is strictly all that Theorem~\ref{thm:universal}'s covering argument requires).
+The distributional Copy Lemma, direct-sum $G_8$-symmetrization, real-entropy transfer of finite integer identities, and minor monotonicity (Lemmas~\ref{lem:copy}--\ref{lem:minor-reduction}) are proved analytically in Section~\ref{sec:prelim}; exact $S_8$-non-isomorphism of the $39$ classes, exact $\Aut(M_i)$-orbit minimality ($142$ orbits), all $142$ universal integer Farkas duals, and all $21 + 6$ strong-duality/Goldilocks primal-dual certificates are independently verified in exact zero-float Python and \texttt{SymPy} (Layers~1 and~2).
 
 \section{Discussion and Open Problems}
 \label{sec:discussion}
@@ -545,7 +549,7 @@ Our results reveal two broadly applicable structural principles for non-Shannon 
 Several natural open problems follow directly from this work:
 (i) Can $3$-block couplings or pruned conditional blocks push the universal bound of Theorem~\ref{thm:universal} beyond $53/47$, or is $53/47$ a natural $12\text{v}{+}10\text{v}$ fixed point on $V^*$?
 (ii) Do higher-order cross-violation couplings improve the remaining four classic $8$-point ports ($V_0$ at $561/491$, $F^*$ and $Q^*$ at $8/7$, $A^*$ at $52/45$), where exploratory scans with $13\text{v}$/$14\text{v}$ blocks have not yet broken the standing barriers?
-(iii) Can the pruned catalytic coupling principle be extended to the $171$ Ingleton-compliant but non-CI-compliant $9$-point matroids tabulated by Bamiloshin et al.~\cite{bamiloshin2020common} (Table~1), for which no non-trivial general bound $\sigma(\Gamma) > 1$ is currently known?
+(iii) Can the pruned catalytic coupling principle be extended to the remaining Ingleton-compliant non-CI-compliant $9$-point matroids tabulated by Bamiloshin et al.~\cite{bamiloshin2020common} (Table~1), beyond the five $(5,9)$ matroids lifted to $89/88$ by Bamiloshin and Farr\`as~\cite{bamiloshin2025optimizing} (Table~4)?
 
 \paragraph{AI-Assisted Research Disclosure.}
 Exploratory LP search, exact rational certificate extraction, zero-float Python/\texttt{SymPy} verification tooling, Lean~4.36.0 proof engineering, and manuscript drafting were carried out with Google Antigravity AI assistance under human scientific direction.
@@ -561,7 +565,7 @@ M.~Bamiloshin, A.~Ben-Efraim, O.~Farr\`as, and C.~Padr\'o,
 \bibitem{bamiloshin2025optimizing}
 M.~Bamiloshin and O.~Farr\`as,
 ``Optimizing extension techniques for discovering non-algebraic matroids,''
-\emph{Journal of Algebraic Combinatorics}, vol.~62, no.~3, 2025; DOI: \texttt{10.1007/s10801-025-01462-y}.
+\emph{Journal of Algebraic Combinatorics}, vol.~62, art.~50, 2025; DOI: \texttt{10.1007/s10801-025-01462-y}; \emph{arXiv:2406.18359}.
 
 \bibitem{beimel2008matroids}
 A.~Beimel, N.~Livne, and C.~Padr\'o,
@@ -591,7 +595,7 @@ L.~Eriksson,
 \bibitem{farras2018improving}
 O.~Farr\`as, T.~Kaced, S.~Mart\'{\i}n, and C.~Padr\'o,
 ``Improving the linear programming technique in the search for lower bounds in secret sharing,''
-in \emph{Advances in Cryptology -- EUROCRYPT 2018}, LNCS 10822, pp.~597--621, Springer, 2018.
+in \emph{Advances in Cryptology -- EUROCRYPT 2018}, LNCS 10820, pp.~597--621, Springer, 2018.
 
 \bibitem{farras2020improving}
 O.~Farr\`as, T.~Kaced, S.~Mart\'{\i}n, and C.~Padr\'o,

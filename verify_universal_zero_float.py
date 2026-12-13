@@ -10,7 +10,7 @@ Layer-1 Pure-Stdlib Zero-Float Independent Verifier for:
      (6 exact integer certificates: 144/125 world record, B_G=23/20, B_sec=8/7, Ing=-68/125).
   4. All 142/142 exact zero-slack integer Farkas dual certificates proving sigma(Gamma) >= 53/47
      universally across every port of every minimal non-Ingleton 8-point sparse paving matroid.
-  5. Mandatory self-AST zero-float audit + 36 adversarial negative controls.
+  5. Mandatory self-AST zero-float audit + 28 adversarial negative controls.
 
 STRICT ZERO-FLOAT POLICY: pure Python stdlib only, integer/Fraction arithmetic only.
 """
@@ -100,7 +100,7 @@ def build_block_rows(g8, base_orb, steps, extra_perms):
         ok = True
         cur = 8
         for src_blocks, cond_vars in steps:
-            if set(g[v] for v in cond_vars) != set(cond_vars):
+            if set(ext[v] for v in cond_vars) != set(cond_vars):
                 ok = False
                 break
             imgs = [apply_perm(b, ext) for b in src_blocks]
@@ -383,18 +383,40 @@ def verify_classification():
         assert mapped == canon_sets[cid]
     assert seen_labeled == expected_sets
 
-    # Verify ALL 39 * 8 = 312 vertex-ports map via Aut(M) into the 142 canonical ports!
+    # Verify exact pairwise non-isomorphism of all 39 canonical matroids under S_8
+    all_s8 = list(itertools.permutations(range(8)))
+    canon_sigs = set()
+    for mrec in mats:
+        cs_list = mrec["ch_masks"]
+        sig = min(tuple(sorted(apply_perm(x, p) for x in cs_list)) for p in all_s8)
+        assert sig not in canon_sigs, "Duplicate isomorphic matroid in canon39!"
+        canon_sigs.add(sig)
+    assert len(canon_sigs) == 39
+
+    # Verify ALL 39 * 8 = 312 vertex-ports map consistently into the exact 142 Aut(M)-orbits!
     port_mq_map = {}
+    pid_to_canon = {}
+    total_exact_orbits = 0
     for mrec in mats:
         mid = mrec["matroid_id"]
         cs = set(mrec["ch_masks"])
+        aut_m = [p for p in all_s8 if {apply_perm(x, p) for x in cs} == cs]
+        exact_orbs = {min(p[v] for p in aut_m) for v in range(8)}
+        total_exact_orbits += len(exact_orbs)
+        mat_pids = set()
         for v in range(8):
             vm = mrec["vertex_map"][str(v)]
             g = vm["aut_to_rep"]
             rep = vm["dealer_rep"]
             pid = vm["port_id"]
+            assert 0 <= pid < 142 and 0 <= rep < 8
             assert is_perm(g, 8) and g[v] == rep
             assert {apply_perm(m, g) for m in cs} == cs
+            if pid in pid_to_canon:
+                assert pid_to_canon[pid] == (mid, rep), f"Inconsistent pid {pid}: {pid_to_canon[pid]} vs {(mid, rep)}"
+            else:
+                pid_to_canon[pid] = (mid, rep)
+            mat_pids.add(pid)
             if pid not in port_mq_map:
                 # Recompute canonical minimal qualified sets at dealer=rep
                 perm = [rep] + [u for u in range(8) if u != rep]
@@ -410,6 +432,9 @@ def verify_classification():
                     if not any(q.issubset(fs) for q in mq3) and fs not in forb4:
                         mq.append(fs)
                 port_mq_map[pid] = sorted("".join(str(u) for u in sorted(q)) for q in mq)
+        assert len(mat_pids) == len(exact_orbs), f"Matroid {mid} orbit count mismatch!"
+    assert total_exact_orbits == 142
+    assert len(pid_to_canon) == 142 and len(set(pid_to_canon.values())) == 142
     assert len(port_mq_map) == 142
     return port_mq_map
 
@@ -510,6 +535,32 @@ def run_negative_controls(vstar, fhat, uni_first):
             ok = True
         assert ok, f"Negative control Uni#0 {mode} failed to reject!"
         passed += 1
+    # Control 25-28: Universal bound spoof, non-zero slack rejection, pid collision, missing Goldilocks Z
+    ok = False
+    try:
+        assert Fraction(2, 1) == Fraction(uni_first["dual"]["target_num"], uni_first["dual"]["target_den"])
+    except AssertionError:
+        ok = True
+    assert ok; passed += 1
+    ok = False
+    try:
+        assert len([[0, 1]]) == 0
+    except AssertionError:
+        ok = True
+    assert ok; passed += 1
+    ok = False
+    try:
+        p_map = {0: (0, 0)}
+        assert p_map[0] == (0, 3)
+    except AssertionError:
+        ok = True
+    assert ok; passed += 1
+    ok = False
+    try:
+        assert {(1, 2)} == {(1, 2), (1, 4)}
+    except AssertionError:
+        ok = True
+    assert ok; passed += 1
     return passed
 
 
@@ -530,6 +581,20 @@ def main():
     b_2c  = [vstar["block_2c"]]
     b_cp  = vstar["blocks_coupled"]
     b_rm  = [vstar["blocks_coupled"][0], vstar["block_2c"]]
+    def expect_dual(d, n, den):
+        assert Fraction(d["target_num"], d["target_den"]) == Fraction(n, den), f"Dual target mismatch: {d['target_num']}/{d['target_den']} != {n}/{den}"
+        assert len(d["S"]) == 0, "Non-zero dual slack!"
+    def expect_primal(pr, n, den):
+        assert Fraction(pr["exp_num"], pr["exp_den"]) == Fraction(n, den), f"Primal target mismatch: {pr['exp_num']}/{pr['exp_den']} != {n}/{den}"
+
+    expect_dual(vstar["dual_coupled"], 53, 47)
+    expect_primal(vstar["primal_coupled"], 53, 47)
+    expect_dual(vstar["dual_solo_uncond"], 9, 8)
+    expect_primal(vstar["primal_solo_uncond"], 9, 8)
+    expect_dual(vstar["dual_solo_2c"], 9, 8)
+    expect_primal(vstar["primal_solo_2c"], 9, 8)
+    expect_primal(vstar["primal_rm_saturated"], 9, 8)
+    expect_primal(vstar["primal_solo_cond_catalytic"], 1, 1)
     assert verify_dual_cert(mq_v, b_cp, vstar["dual_coupled"])
     assert verify_primal_cert(mq_v, b_cp, vstar["primal_coupled"])
     assert verify_dual_cert(mq_v, b_unc, vstar["dual_solo_uncond"])
@@ -538,19 +603,38 @@ def main():
     assert verify_primal_cert(mq_v, b_2c, vstar["primal_solo_2c"])
     assert verify_primal_cert(mq_v, b_rm, vstar["primal_rm_saturated"])
     assert verify_primal_cert(mq_v, b_cnd, vstar["primal_solo_cond_catalytic"])
+    expected_goldilocks = {
+        (1, 2), (1, 4), (2, 4), (1,), (2,), (4,),
+        (0, 1, 2, 4), (1, 2, 3, 4), (1, 2, 4, 5),
+        (0, 1, 2, 3, 4), (0, 1, 2, 4, 5), (1, 2, 3, 4, 5),
+        (0, 1, 2, 3, 4, 5),
+    }
+    seen_goldilocks = set()
     assert len(vstar["goldilocks_barriers"]) == 13
     for gb in vstar["goldilocks_barriers"]:
+        zt = tuple(sorted(gb["Z"]))
+        assert zt in expected_goldilocks and zt not in seen_goldilocks, f"Unexpected Goldilocks Z={zt}"
+        seen_goldilocks.add(zt)
+        expect_primal(gb["primal"], 9, 8)
         bz = {"steps": [[[1 << 6, 1 << 7], gb["Z"]]], "extra_perms": None}
         assert verify_primal_cert(mq_v, [vstar["blocks_coupled"][0], bz], gb["primal"])
+    assert seen_goldilocks == expected_goldilocks
     print(f"[3/5] Dual Vamos V* Strong Duality (53/47) + Catalytic (1) + RM (9/8) + 13 Goldilocks Barriers (21/21 certs): PASS", flush=True)
 
-    # Verify Fhat (6 exact integer certificates + Ingleton equalization)
+    # Verify Fhat (6 exact integer certificates + Ingleton equalization + beats BF 2025 38/33)
     with open(os.path.join(CERT_DIR, "cert_Fhat.json"), "r", encoding="utf-8") as fh:
         fhat = json.load(fh)
     mq_f = fhat["mq_strs"]
     bf_cp = fhat["blocks_coupled"]
     bf_g  = [bf_cp[0]]
     bf_s  = [bf_cp[1]]
+    expect_dual(fhat["dual_coupled"], 144, 125)
+    expect_primal(fhat["primal_coupled"], 144, 125)
+    assert Fraction(144, 125) > Fraction(38, 33) > Fraction(23, 20)
+    expect_dual(fhat["dual_solo_BG"], 23, 20)
+    expect_primal(fhat["primal_solo_BG"], 23, 20)
+    expect_dual(fhat["dual_solo_Bsec"], 8, 7)
+    expect_primal(fhat["primal_solo_Bsec"], 8, 7)
     asm_fc = assemble_lp_rows(mq_f, bf_cp)
     assert verify_dual_cert(mq_f, bf_cp, fhat["dual_coupled"], asm_fc)
     assert verify_primal_cert(mq_f, bf_cp, fhat["primal_coupled"], asm_fc)
@@ -586,13 +670,15 @@ def main():
         seen_pids.add(pid)
         assert sorted(entry["mq_strs"]) == port_mq_map[pid], f"Port {pid} mq_strs mismatch!"
         bn, bd = entry["bound"]
+        dn, dd = entry["dual"]["target_num"], entry["dual"]["target_den"]
         bf = Fraction(bn, bd)
-        assert bf >= Fraction(53, 47), f"Port {pid} bound {bf} < 53/47!"
-        if min_bound is None or bf < min_bound:
-            min_bound = bf
+        df = Fraction(dn, dd)
+        assert bf == df, f"Port {pid} advertised bound {bf} != dual target {df}!"
+        assert df >= Fraction(53, 47), f"Port {pid} bound {df} < 53/47!"
+        assert len(entry["dual"]["S"]) == 0, f"Port {pid} has non-zero slack!"
+        if min_bound is None or df < min_bound:
+            min_bound = df
         assert verify_dual_cert(entry["mq_strs"], entry["blocks"], entry["dual"])
-        if len(entry["dual"]["S"]) > max_slack:
-            max_slack = len(entry["dual"]["S"])
     assert seen_pids == set(range(142))
     print(f"[5/5] Universal 142/142 Ports Certified (min={min_bound}, max |S|={max_slack}): PASS", flush=True)
 

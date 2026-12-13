@@ -149,6 +149,7 @@ def gen_port_module(mod_name, ns_name, cert_file, solo1_frac, solo2_frac, extra_
     s_num, s_den = cert["standing_record"]
     s1n, s1d = solo1_frac; s2n, s2d = solo2_frac
 
+    extra_2025 = "theorem beats_standing_2025 : (144 : Int) * 33 > 125 * 38 := by decide\n\n" if ns_name == "PortFhat" else ""
     code = f"""import MatroidSSCore
 
 /-!
@@ -216,7 +217,7 @@ theorem beats_standing :
     ({t_num} : Int) * {s_den} > {t_den} * {s_num} := by
   decide
 
-theorem strict_synergy :
+{extra_2025}theorem strict_synergy :
     ({t_num} : Int) * {s1d} > {t_den} * {s1n} ∧
     ({t_num} : Int) * {s2d} > {t_den} * {s2n} := by
   decide
@@ -257,11 +258,19 @@ def gen_classification_module():
         for e in ordered_lab
     ]
     vp_items = []
+    canon_ports_dict = {}
     for m in mats:
         mid = m["matroid_id"]
         for v in range(8):
             vm = m["vertex_map"][str(v)]
-            vp_items.append(f"  ({mid}, {v}, {vm['port_id']}, {vm['dealer_rep']}, {fmt_list_nat(vm['aut_to_rep'])})")
+            pid = vm["port_id"]; rep = vm["dealer_rep"]
+            if pid in canon_ports_dict:
+                assert canon_ports_dict[pid] == (mid, rep), f"Inconsistent pid {pid}"
+            else:
+                canon_ports_dict[pid] = (mid, rep)
+            vp_items.append(f"  ({mid}, {v}, {pid}, {rep}, {fmt_list_nat(vm['aut_to_rep'])})")
+    assert sorted(canon_ports_dict.keys()) == list(range(142))
+    canon_port_items = [f"  ({canon_ports_dict[pid][0]}, {canon_ports_dict[pid][1]})" for pid in range(142)]
 
     code = f"""import MatroidSSCore
 
@@ -315,6 +324,8 @@ def all743Labeled : List (List Nat) :=
 
 {emit_chunked_list("labeledWit743", "List Nat × Nat × List Nat", lab_items, 100)}
 
+{emit_chunked_list("canonPorts142", "Nat × Nat", canon_port_items, 80)}
+
 {emit_chunked_list("portWit312", "Nat × Nat × Nat × Nat × List Nat", vp_items, 100)}
 
 def checkValidSparsePaving (ms : List Nat) : Bool :=
@@ -331,9 +342,14 @@ def checkLabeledWit (w : List Nat × Nat × List Nat) : Bool :=
   | none => false
   | some c => mapMatroid p ms == sortNat c
 
+def pairsDistinct : List (Nat × Nat) → Bool
+  | [] => true
+  | x :: xs => !(xs.contains x) && pairsDistinct xs
+
 def checkPortWit (w : Nat × Nat × Nat × Nat × List Nat) : Bool :=
   let (mid, v, pid, rep, g) := w
   mid < 39 && v < 8 && pid < 142 && rep < 8 &&
+  canonPorts142[pid]? == some (mid, rep) &&
   isPermOn 8 g && listGetD g v 99 == rep &&
   match canon39[mid]? with
   | none => false
@@ -343,6 +359,8 @@ theorem count_all4 : all4Subsets.length = 70 := by decide
 theorem count_extraCands : extraCands.length = 16 := by decide
 theorem count_labeled743 : all743Labeled.length = 743 := by decide
 theorem count_canon39 : canon39.length = 39 := by decide
+theorem count_canonPorts142 : canonPorts142.length = 142 := by decide
+theorem canonPorts142_distinct : pairsDistinct canonPorts142 = true := by decide
 theorem count_portWit312 : portWit312.length = 312 := by decide
 
 theorem all_39_valid_sparse_paving :
@@ -443,13 +461,16 @@ end MatroidSS
 #print axioms MatroidSS.PortFhat.cert_valid
 #print axioms MatroidSS.PortFhat.world_record
 #print axioms MatroidSS.PortFhat.beats_standing
+#print axioms MatroidSS.PortFhat.beats_standing_2025
 #print axioms MatroidSS.PortFhat.strict_synergy
 
--- Exhaustive 39-matroid / 142-port combinatorial classification (9)
+-- Exhaustive 39-matroid / 142-port combinatorial classification (11)
 #print axioms MatroidSS.Class39.count_all4
 #print axioms MatroidSS.Class39.count_extraCands
 #print axioms MatroidSS.Class39.count_labeled743
 #print axioms MatroidSS.Class39.count_canon39
+#print axioms MatroidSS.Class39.count_canonPorts142
+#print axioms MatroidSS.Class39.canonPorts142_distinct
 #print axioms MatroidSS.Class39.count_portWit312
 #print axioms MatroidSS.Class39.all_39_valid_sparse_paving
 #print axioms MatroidSS.Class39.labeled_743_matches_generator
